@@ -271,3 +271,24 @@
     inset: -1px;
   }
 }
+
+@keyframes gradient-wave {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-gradient-wave {
+  background: linear-gradient(90deg, #f97316, #eab308, #f97316, #eab308, #f97316);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-wave 3s ease infinite;
+}

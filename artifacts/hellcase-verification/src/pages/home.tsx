@@ -354,7 +354,7 @@ export default function Home() {
             className="w-10 h-10 object-contain"
           />
           <div>
-            <h1 className="text-xl font-bold text-foreground tracking-tight">
+            <h1 className="text-xl font-bold tracking-tight text-gradient-wave">
               Hellcase Verification
             </h1>
             <p className="text-xs text-muted-foreground">
