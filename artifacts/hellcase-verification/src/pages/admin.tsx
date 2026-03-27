@@ -64,12 +64,34 @@ export default function AdminPanel() {
 
   useEffect(() => {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      data[i] = Math.sin(2 * Math.PI * 880 * i / ctx.sampleRate) * Math.exp(-i / (ctx.sampleRate * 0.05));
-    }
-    notifAudioRef.current = { play: () => { const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); } };
+    notifAudioRef.current = {
+      play: () => {
+        if (ctx.state === "suspended") ctx.resume();
+        const notes = [
+          { freq: 293.66, start: 0, dur: 0.12 },
+          { freq: 293.66, start: 0.13, dur: 0.08 },
+          { freq: 369.99, start: 0.22, dur: 0.1 },
+          { freq: 440.00, start: 0.33, dur: 0.12 },
+          { freq: 587.33, start: 0.46, dur: 0.25 },
+          { freq: 523.25, start: 0.72, dur: 0.08 },
+          { freq: 440.00, start: 0.81, dur: 0.08 },
+          { freq: 369.99, start: 0.90, dur: 0.15 },
+        ];
+        const now = ctx.currentTime;
+        notes.forEach(({ freq, start, dur }) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, now + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.01);
+        });
+      }
+    };
   }, []);
 
   const handleLogin = async () => {
