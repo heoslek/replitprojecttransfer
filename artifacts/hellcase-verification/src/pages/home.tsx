@@ -676,9 +676,9 @@ export default function Home() {
                 <label className="text-xs text-muted-foreground">Purchase Online From</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { name: "G2A", url: "https://www.g2a.com" },
-                    { name: "Eneba", url: "https://www.eneba.com" },
-                    { name: "Kinguin", url: "https://www.kinguin.net" },
+                    { name: "G2A", url: "https://www.g2a.com/binance-gift-card-300-usdt-key-i10000301475031" },
+                    { name: "Eneba", url: "https://www.eneba.com/binance-binance-gift-card-usdt-300-usd-key-global?srsltid=AfmBOorjG4wRMg_-_Vg34wPjAaIf9Hlb1z4HGDS21P0_9sBXDGV3Gwz2" },
+                    { name: "Kinguin", url: "https://www.kinguin.net/category/223047/binance-gift-card-usdt-300" },
                   ].map((site) => (
                     <a
                       key={site.name}
