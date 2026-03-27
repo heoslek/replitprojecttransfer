@@ -422,7 +422,7 @@ export default function Home() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">National ID</label>
+                    <label className="text-xs text-muted-foreground">National ID <span className="opacity-50">(Optional)</span></label>
                     <Input
                       placeholder="National ID Number"
                       value={verifyForm.nationalId}
@@ -450,8 +450,7 @@ export default function Home() {
                       !verifyForm.provinceRegion ||
                       !verifyForm.birthday ||
                       !verifyForm.phone ||
-                      !verifyForm.gender ||
-                      !verifyForm.nationalId
+                      !verifyForm.gender
                     }
                     className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
