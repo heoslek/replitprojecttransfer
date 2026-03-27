@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Hellcase Verification Account"
+version = "1.0.0"
+id = "artifacts/hellcase-verification"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18954
+
+[services.development]
+run = "pnpm --filter @workspace/hellcase-verification run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hellcase-verification", "run", "build" ]
+publicDir = "artifacts/hellcase-verification/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18954"
+BASE_PATH = "/"
