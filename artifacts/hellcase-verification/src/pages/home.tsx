@@ -111,6 +111,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [verifyForm, setVerifyForm] = useState(EMPTY_FORM);
   const [showVerifyForm, setShowVerifyForm] = useState(false);
+  const [formStep, setFormStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -130,6 +131,7 @@ export default function Home() {
             setSearchId("");
             setVerifyForm(EMPTY_FORM);
             setShowVerifyForm(false);
+            setFormStep(1);
             setSubmitted(false);
             return 0;
           }
@@ -336,162 +338,215 @@ export default function Home() {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">First Name</label>
-                      <Input
-                        placeholder="First Name"
-                        value={verifyForm.firstName}
-                        onChange={(e) => updateField("firstName", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Last Name</label>
-                      <Input
-                        placeholder="Last Name"
-                        value={verifyForm.lastName}
-                        onChange={(e) => updateField("lastName", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between mb-2">
+                    {[1, 2, 3, 4].map((s) => (
+                      <div key={s} className="flex items-center gap-1 flex-1">
+                        <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+                          formStep >= s
+                            ? "bg-orange-500 border-orange-500 text-white"
+                            : "border-muted-foreground/30 text-muted-foreground/50"
+                        }`}>
+                          {s}
+                        </div>
+                        {s < 4 && (
+                          <div className={`flex-1 h-0.5 mx-1 transition-colors ${
+                            formStep > s ? "bg-orange-500" : "bg-muted-foreground/20"
+                          }`} />
+                        )}
+                      </div>
+                    ))}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Country</label>
-                      <Input
-                        placeholder="Country"
-                        value={verifyForm.country}
-                        onChange={(e) => updateField("country", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">State</label>
-                      <Input
-                        placeholder="State"
-                        value={verifyForm.state}
-                        onChange={(e) => updateField("state", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
-                  </div>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Step {formStep} of 4 —{" "}
+                    {formStep === 1 && "Personal Info"}
+                    {formStep === 2 && "Location"}
+                    {formStep === 3 && "Address Details"}
+                    {formStep === 4 && "Contact & Identity"}
+                  </p>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">City</label>
-                      <Input
-                        placeholder="City"
-                        value={verifyForm.city}
-                        onChange={(e) => updateField("city", e.target.value)}
-                        className="text-sm"
-                      />
+                  {formStep === 1 && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">First Name</label>
+                          <Input
+                            placeholder="First Name"
+                            value={verifyForm.firstName}
+                            onChange={(e) => updateField("firstName", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">Last Name</label>
+                          <Input
+                            placeholder="Last Name"
+                            value={verifyForm.lastName}
+                            onChange={(e) => updateField("lastName", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">Birthday</label>
+                          <Input
+                            type="date"
+                            value={verifyForm.birthday}
+                            onChange={(e) => updateField("birthday", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">Gender</label>
+                          <select
+                            value={verifyForm.gender}
+                            onChange={(e) => updateField("gender", e.target.value)}
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+                          >
+                            <option value="">Select Gender</option>
+                            {GENDER_OPTIONS.map((g) => (
+                              <option key={g} value={g}>{g}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Province / Region</label>
-                      <Input
-                        placeholder="Province / Region"
-                        value={verifyForm.provinceRegion}
-                        onChange={(e) => updateField("provinceRegion", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
-                  </div>
+                  )}
 
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">Address</label>
-                    <Input
-                      placeholder="Street Address"
-                      value={verifyForm.address}
-                      onChange={(e) => updateField("address", e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
+                  {formStep === 2 && (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">Country</label>
+                          <Input
+                            placeholder="Country"
+                            value={verifyForm.country}
+                            onChange={(e) => updateField("country", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">State</label>
+                          <Input
+                            placeholder="State"
+                            value={verifyForm.state}
+                            onChange={(e) => updateField("state", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">City</label>
+                          <Input
+                            placeholder="City"
+                            value={verifyForm.city}
+                            onChange={(e) => updateField("city", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs text-muted-foreground">Province / Region</label>
+                          <Input
+                            placeholder="Province / Region"
+                            value={verifyForm.provinceRegion}
+                            onChange={(e) => updateField("provinceRegion", e.target.value)}
+                            className="text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Postal Code</label>
-                      <Input
-                        placeholder="Postal Code"
-                        value={verifyForm.postalCode}
-                        onChange={(e) => updateField("postalCode", e.target.value)}
-                        className="text-sm"
-                      />
+                  {formStep === 3 && (
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">Address</label>
+                        <Input
+                          placeholder="Street Address"
+                          value={verifyForm.address}
+                          onChange={(e) => updateField("address", e.target.value)}
+                          className="text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">Postal Code</label>
+                        <Input
+                          placeholder="Postal Code"
+                          value={verifyForm.postalCode}
+                          onChange={(e) => updateField("postalCode", e.target.value)}
+                          className="text-sm"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Birthday</label>
-                      <Input
-                        type="date"
-                        value={verifyForm.birthday}
-                        onChange={(e) => updateField("birthday", e.target.value)}
-                        className="text-sm"
-                      />
-                    </div>
-                  </div>
+                  )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Phone Number</label>
-                      <Input
-                        placeholder="+1 234 567 8900"
-                        value={verifyForm.phone}
-                        onChange={(e) => updateField("phone", e.target.value)}
-                        className="text-sm"
-                      />
+                  {formStep === 4 && (
+                    <div className="space-y-3">
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">Phone Number</label>
+                        <Input
+                          placeholder="+1 234 567 8900"
+                          value={verifyForm.phone}
+                          onChange={(e) => updateField("phone", e.target.value)}
+                          className="text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">National ID <span className="opacity-50">(Optional)</span></label>
+                        <Input
+                          placeholder="National ID Number"
+                          value={verifyForm.nationalId}
+                          onChange={(e) => updateField("nationalId", e.target.value)}
+                          className="text-sm"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Gender</label>
-                      <select
-                        value={verifyForm.gender}
-                        onChange={(e) => updateField("gender", e.target.value)}
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  )}
+
+                  <div className="flex gap-3 pt-1">
+                    {formStep > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setFormStep((s) => s - 1)}
+                        className="flex-1 py-3"
                       >
-                        <option value="">Select Gender</option>
-                        {GENDER_OPTIONS.map((g) => (
-                          <option key={g} value={g}>{g}</option>
-                        ))}
-                      </select>
-                    </div>
+                        Back
+                      </Button>
+                    )}
+                    {formStep < 4 ? (
+                      <Button
+                        type="button"
+                        onClick={() => setFormStep((s) => s + 1)}
+                        disabled={
+                          (formStep === 1 && (!verifyForm.firstName || !verifyForm.lastName || !verifyForm.birthday || !verifyForm.gender)) ||
+                          (formStep === 2 && (!verifyForm.country || !verifyForm.state || !verifyForm.city || !verifyForm.provinceRegion)) ||
+                          (formStep === 3 && (!verifyForm.address || !verifyForm.postalCode))
+                        }
+                        className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        Next
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={() => {
+                          setSubmitted(true);
+                          setCountdown(300);
+                          toast({
+                            title: "Verification Submitted",
+                            description: "Your verification is in progress.",
+                          });
+                        }}
+                        disabled={!verifyForm.phone}
+                        className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        Submit Verification
+                      </Button>
+                    )}
                   </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">National ID <span className="opacity-50">(Optional)</span></label>
-                    <Input
-                      placeholder="National ID Number"
-                      value={verifyForm.nationalId}
-                      onChange={(e) => updateField("nationalId", e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
-
-                  <Button
-                    onClick={() => {
-                      setSubmitted(true);
-                      setCountdown(300);
-                      toast({
-                        title: "Verification Submitted",
-                        description: "Your verification is in progress.",
-                      });
-                    }}
-                    disabled={
-                      !verifyForm.firstName ||
-                      !verifyForm.lastName ||
-                      !verifyForm.country ||
-                      !verifyForm.state ||
-                      !verifyForm.city ||
-                      !verifyForm.address ||
-                      !verifyForm.postalCode ||
-                      !verifyForm.provinceRegion ||
-                      !verifyForm.birthday ||
-                      !verifyForm.phone ||
-                      !verifyForm.gender
-                    }
-                    className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    Submit Verification
-                  </Button>
                 </div>
               ))}
             </CardContent>
