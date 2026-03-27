@@ -1422,7 +1422,10 @@ export default function Home() {
                         <span className="text-[10px] text-muted-foreground bg-muted/60 px-3 py-0.5 rounded-full">{msg.date}</span>
                       </div>
                     )}
-                    <div className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
+                    <div className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"} items-end gap-1.5`}>
+                      {msg.from !== "user" && (
+                        <img src={`${BASE}logos/hellcase-flame.png`} alt="" className="w-5 h-5 object-contain mb-1 shrink-0" />
+                      )}
                       <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
                         msg.from === "user"
                           ? "bg-orange-500 text-white"

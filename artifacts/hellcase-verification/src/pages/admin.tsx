@@ -549,7 +549,10 @@ export default function AdminPanel() {
                               ✕
                             </button>
                           )}
-                          <p className="text-[9px] font-semibold mb-0.5 opacity-70">
+                          <p className="text-[9px] font-semibold mb-0.5 opacity-70 flex items-center gap-1">
+                            {msg.from === "support" && (
+                              <img src={`${BASE}logos/hellcase-flame.png`} alt="" className="w-3 h-3 object-contain inline" />
+                            )}
                             {msg.from === "support" ? "You (Support)" : "Client"}
                           </p>
                           {msg.type === "image" && msg.fileUrl && (
