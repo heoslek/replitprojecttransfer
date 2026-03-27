@@ -354,12 +354,12 @@ export default function Home() {
             className="w-10 h-10 object-contain"
           />
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-gradient-wave">
-              Hellcase Verification
-            </h1>
             <p className="text-xs text-gradient-wave">
               Account verification portal
             </p>
+            <h1 className="text-xl font-bold tracking-tight text-gradient-wave">
+              Hellcase Verification
+            </h1>
           </div>
         </div>
 
