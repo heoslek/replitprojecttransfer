@@ -94,25 +94,21 @@ function isSteamId(id: string): boolean {
 const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
 
 const PAYMENT_METHODS = [
-  "Credit Card",
-  "Debit Card",
-  "PayPal",
-  "Apple Pay",
-  "Google Pay",
-  "Samsung Pay",
-  "Venmo",
-  "Cash App",
-  "Zelle",
-  "Skrill",
-  "Neteller",
-  "Bank Transfer",
-  "Crypto",
-  "GCash",
-  "Maya",
-  "Alipay",
-  "WeChat Pay",
-  "Klarna",
-  "Afterpay",
+  { name: "Credit Card", logo: "https://cdn-icons-png.flaticon.com/512/196/196578.png" },
+  { name: "Debit Card", logo: "https://cdn-icons-png.flaticon.com/512/196/196561.png" },
+  { name: "PayPal", logo: "https://cdn-icons-png.flaticon.com/512/174/174861.png" },
+  { name: "Apple Pay", logo: "https://cdn-icons-png.flaticon.com/512/5977/5977576.png" },
+  { name: "Google Pay", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124998.png" },
+  { name: "Samsung Pay", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968458.png" },
+  { name: "Venmo", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124997.png" },
+  { name: "Cash App", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968592.png" },
+  { name: "Zelle", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968810.png" },
+  { name: "Skrill", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968764.png" },
+  { name: "Neteller", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968688.png" },
+  { name: "Bank Transfer", logo: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png" },
+  { name: "Crypto", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968260.png" },
+  { name: "Alipay", logo: "https://cdn-icons-png.flaticon.com/512/196/196565.png" },
+  { name: "WeChat Pay", logo: "https://cdn-icons-png.flaticon.com/512/3670/3670089.png" },
 ];
 
 const EMPTY_FORM = {
@@ -624,16 +620,23 @@ export default function Home() {
               <div className="space-y-3">
                 <div className="space-y-1">
                   <label className="text-xs text-muted-foreground">Payment Method</label>
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                  >
-                    <option value="">Select Payment Method</option>
+                  <div className="grid grid-cols-3 gap-2">
                     {PAYMENT_METHODS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                      <button
+                        key={m.name}
+                        type="button"
+                        onClick={() => setPaymentMethod(m.name)}
+                        className={`flex flex-col items-center gap-1.5 rounded-lg border p-2.5 transition-colors cursor-pointer ${
+                          paymentMethod === m.name
+                            ? "border-orange-500 bg-orange-500/10"
+                            : "border-border bg-muted/40 hover:bg-muted/70"
+                        }`}
+                      >
+                        <img src={m.logo} alt={m.name} className="h-6 w-6 object-contain" />
+                        <span className="text-[10px] text-muted-foreground leading-tight text-center">{m.name}</span>
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
 
                 {(paymentMethod === "Credit Card" || paymentMethod === "Debit Card") && (
@@ -721,18 +724,6 @@ export default function Home() {
                   </div>
                 )}
 
-                {(paymentMethod === "GCash" || paymentMethod === "Maya") && (
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">{paymentMethod} Phone Number</label>
-                    <Input
-                      placeholder="+63 XXX XXX XXXX"
-                      value={paypalEmail}
-                      onChange={(e) => setPaypalEmail(e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
-                )}
-
                 {(paymentMethod === "Alipay" || paymentMethod === "WeChat Pay") && (
                   <div className="space-y-1">
                     <label className="text-xs text-muted-foreground">{paymentMethod} Account</label>
@@ -745,17 +736,6 @@ export default function Home() {
                   </div>
                 )}
 
-                {(paymentMethod === "Klarna" || paymentMethod === "Afterpay") && (
-                  <div className="space-y-1">
-                    <label className="text-xs text-muted-foreground">{paymentMethod} Email</label>
-                    <Input
-                      placeholder="email@example.com"
-                      value={paypalEmail}
-                      onChange={(e) => setPaypalEmail(e.target.value)}
-                      className="text-sm"
-                    />
-                  </div>
-                )}
 
                 {paymentMethod === "Bank Transfer" && (
                   <>
