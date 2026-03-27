@@ -245,6 +245,29 @@ export default function Home() {
     } catch {}
   };
 
+  const captureScreen = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor" } as any });
+      const track = stream.getVideoTracks()[0];
+      const canvas = document.createElement("canvas");
+      const video = document.createElement("video");
+      video.srcObject = stream;
+      await video.play();
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(video, 0, 0);
+      track.stop();
+      stream.getTracks().forEach((t) => t.stop());
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const file = new File([blob], `screenshot-${Date.now()}.png`, { type: "image/png" });
+          sendChatFile(file);
+        }
+      }, "image/png");
+    } catch {}
+  };
+
   const sendChatFile = async (file: File) => {
     const reader = new FileReader();
     reader.onload = async () => {
@@ -1395,6 +1418,13 @@ export default function Home() {
                   title="Attach file or image"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <button
+                  onClick={captureScreen}
+                  className="text-muted-foreground hover:text-orange-400 transition-colors p-1"
+                  title="Share screen"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 </button>
                 <input
                   type="text"
