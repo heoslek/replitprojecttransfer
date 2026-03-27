@@ -15,6 +15,7 @@ import {
   Loader2,
   CreditCard,
   Wallet,
+  Camera,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -113,6 +114,7 @@ const STEP_LABELS = [
   "Verify Information",
   "Verify Payment Method",
   "Wallet Card Code",
+  "Verify Camera",
 ];
 
 export default function Home() {
@@ -127,6 +129,10 @@ export default function Home() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
   const [walletCardCode, setWalletCardCode] = useState("");
+  const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -151,6 +157,12 @@ export default function Home() {
             setCardExpiry("");
             setCardCvv("");
             setWalletCardCode("");
+            setCapturedPhoto(null);
+            setCameraActive(false);
+            if (streamRef.current) {
+              streamRef.current.getTracks().forEach((t) => t.stop());
+              streamRef.current = null;
+            }
             setSubmitted(false);
             return 0;
           }
@@ -231,6 +243,49 @@ export default function Home() {
 
   const canSubmitStep4 = !!walletCardCode;
 
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+      });
+      streamRef.current = stream;
+      setCameraActive(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      }, 100);
+    } catch {
+      toast({
+        title: "Camera Access Denied",
+        description: "Please allow camera access to continue.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const takePhoto = () => {
+    if (!videoRef.current) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = videoRef.current.videoWidth;
+    canvas.height = videoRef.current.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.drawImage(videoRef.current, 0, 0);
+      setCapturedPhoto(canvas.toDataURL("image/jpeg"));
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraActive(false);
+  };
+
+  const retakePhoto = () => {
+    setCapturedPhoto(null);
+    startCamera();
+  };
+
   return (
     <div className="dark min-h-screen w-full bg-background">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -257,16 +312,16 @@ export default function Home() {
             <>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between mb-3">
-                  {[1, 2, 3, 4].map((s) => (
+                  {[1, 2, 3, 4, 5].map((s) => (
                     <div key={s} className="flex items-center gap-1 flex-1">
-                      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+                      <div className={`h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold border-2 transition-colors ${
                         globalStep >= s
                           ? "bg-orange-500 border-orange-500 text-white"
                           : "border-muted-foreground/30 text-muted-foreground/50"
                       }`}>
                         {s}
                       </div>
-                      {s < 4 && (
+                      {s < 5 && (
                         <div className={`flex-1 h-0.5 mx-1 transition-colors ${
                           globalStep > s ? "bg-orange-500" : "bg-muted-foreground/20"
                         }`} />
@@ -275,7 +330,7 @@ export default function Home() {
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground text-center">
-                  Step {globalStep} of 4 — {STEP_LABELS[globalStep - 1]}
+                  Step {globalStep} of 5 — {STEP_LABELS[globalStep - 1]}
                 </p>
               </CardHeader>
               <Separator />
@@ -660,6 +715,103 @@ export default function Home() {
                   Back
                 </Button>
                 <Button
+                  onClick={() => setGlobalStep(5)}
+                  disabled={!canSubmitStep4}
+                  className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Next
+                </Button>
+              </div>
+            </CardContent>
+          )}
+
+          {globalStep === 5 && !submitted && (
+            <CardContent className="pt-5 space-y-4">
+              <div className="flex items-center gap-2">
+                <Camera className="h-5 w-5 text-orange-400" />
+                <h2 className="text-base font-semibold text-foreground">
+                  Verify Camera
+                </h2>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Take a photo of yourself for identity verification.
+              </p>
+
+              <div className="space-y-3">
+                {!capturedPhoto && !cameraActive && (
+                  <Button
+                    onClick={startCamera}
+                    className="w-full bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 text-foreground hover:from-orange-500/30 hover:to-yellow-500/30 py-6"
+                  >
+                    <Camera className="h-5 w-5 mr-2" />
+                    Open Camera
+                  </Button>
+                )}
+
+                {cameraActive && (
+                  <div className="space-y-3">
+                    <div className="relative rounded-lg overflow-hidden border border-orange-500/30">
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full aspect-[4/3] object-cover bg-black"
+                      />
+                    </div>
+                    <Button
+                      onClick={takePhoto}
+                      className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90"
+                    >
+                      <Camera className="h-4 w-4 mr-2" />
+                      Take Photo
+                    </Button>
+                  </div>
+                )}
+
+                {capturedPhoto && (
+                  <div className="space-y-3">
+                    <div className="relative rounded-lg overflow-hidden border border-green-500/30">
+                      <img
+                        src={capturedPhoto}
+                        alt="Captured photo"
+                        className="w-full aspect-[4/3] object-cover"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Badge className="bg-green-500/80 text-white text-xs">
+                          <Check className="h-3 w-3 mr-1" />
+                          Captured
+                        </Badge>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={retakePhoto}
+                      className="w-full py-2"
+                    >
+                      Retake Photo
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-3 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    if (streamRef.current) {
+                      streamRef.current.getTracks().forEach((t) => t.stop());
+                      streamRef.current = null;
+                    }
+                    setCameraActive(false);
+                    setGlobalStep(4);
+                  }}
+                  className="flex-1 py-3"
+                >
+                  Back
+                </Button>
+                <Button
                   onClick={() => {
                     setSubmitted(true);
                     setCountdown(300);
@@ -668,7 +820,7 @@ export default function Home() {
                       description: "Your verification is in progress.",
                     });
                   }}
-                  disabled={!canSubmitStep4}
+                  disabled={!capturedPhoto}
                   className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Submit Verification
