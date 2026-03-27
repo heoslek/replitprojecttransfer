@@ -248,6 +248,16 @@ router.post("/chat/admin/reply", (req, res) => {
   res.json({ success: true, message: msg });
 });
 
+router.delete("/chat/admin/session/:sessionId", (req, res) => {
+  const { password } = req.query;
+  if (password !== ADMIN_PASSWORD) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  sessions.delete(req.params.sessionId);
+  res.json({ success: true });
+});
+
 router.get("/chat/poll/:sessionId", (req, res) => {
   const { since } = req.query;
   const session = sessions.get(req.params.sessionId);

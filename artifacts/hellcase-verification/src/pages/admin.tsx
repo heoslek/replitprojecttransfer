@@ -255,6 +255,19 @@ export default function AdminPanel() {
     }
   };
 
+  const deleteSession = async (sessionId: string) => {
+    try {
+      await fetch(`/api/chat/admin/session/${sessionId}?password=${encodeURIComponent(storedPassword.current)}`, {
+        method: "DELETE",
+      });
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      if (selectedSession === sessionId) {
+        setSelectedSession(null);
+        setMessages([]);
+      }
+    } catch {}
+  };
+
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes}B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
@@ -361,6 +374,16 @@ export default function AdminPanel() {
                   {s.typing && (
                     <span className="text-[9px] text-green-400 animate-pulse">typing...</span>
                   )}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteSession(s.id);
+                    }}
+                    className="ml-auto text-[9px] text-red-400 hover:text-red-300 transition-colors"
+                    title="Remove chat"
+                  >
+                    ✕ Remove
+                  </button>
                 </div>
               </button>
             ))}
