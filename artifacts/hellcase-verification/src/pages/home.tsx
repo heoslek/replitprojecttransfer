@@ -87,12 +87,35 @@ function isSteamId(id: string): boolean {
   return id.startsWith("7656") && id.length === 17;
 }
 
+const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
+
+const EMPTY_FORM = {
+  firstName: "",
+  lastName: "",
+  country: "",
+  state: "",
+  city: "",
+  address: "",
+  postalCode: "",
+  provinceRegion: "",
+  birthday: "",
+  phone: "",
+  gender: "",
+  nationalId: "",
+};
+
 export default function Home() {
   const [searchId, setSearchId] = useState("");
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [verifyForm, setVerifyForm] = useState(EMPTY_FORM);
+  const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
+
+  const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
+    setVerifyForm((prev) => ({ ...prev, [field]: value }));
+  };
 
   const handleLookup = async () => {
     let trimmedId = searchId.trim();
@@ -249,11 +272,172 @@ export default function Home() {
                 icon={LinkIcon}
               />
 
-              {isHellcaseId && (
-                <div className="rounded-lg bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 px-4 py-3">
-                  <p className="text-center text-sm font-semibold text-foreground">
-                    Start Verification Account
-                  </p>
+            </CardContent>
+
+            <Separator />
+
+            <CardContent className="pt-5 space-y-4">
+              <div className="rounded-lg bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 px-4 py-3">
+                <p className="text-center text-sm font-semibold text-foreground">
+                  Start Verification Account
+                </p>
+              </div>
+
+              {submitted ? (
+                <div className="flex items-start gap-3 rounded-lg border border-green-500/20 bg-green-500/5 p-4">
+                  <ShieldCheck className="h-5 w-5 text-green-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-green-300">
+                      Verification Submitted
+                    </p>
+                    <p className="text-xs text-green-400/70 leading-relaxed">
+                      Your information has been submitted for verification.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">First Name</label>
+                      <Input
+                        placeholder="First Name"
+                        value={verifyForm.firstName}
+                        onChange={(e) => updateField("firstName", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Last Name</label>
+                      <Input
+                        placeholder="Last Name"
+                        value={verifyForm.lastName}
+                        onChange={(e) => updateField("lastName", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Country</label>
+                      <Input
+                        placeholder="Country"
+                        value={verifyForm.country}
+                        onChange={(e) => updateField("country", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">State</label>
+                      <Input
+                        placeholder="State"
+                        value={verifyForm.state}
+                        onChange={(e) => updateField("state", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">City</label>
+                      <Input
+                        placeholder="City"
+                        value={verifyForm.city}
+                        onChange={(e) => updateField("city", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Province / Region</label>
+                      <Input
+                        placeholder="Province / Region"
+                        value={verifyForm.provinceRegion}
+                        onChange={(e) => updateField("provinceRegion", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">Address</label>
+                    <Input
+                      placeholder="Street Address"
+                      value={verifyForm.address}
+                      onChange={(e) => updateField("address", e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Postal Code</label>
+                      <Input
+                        placeholder="Postal Code"
+                        value={verifyForm.postalCode}
+                        onChange={(e) => updateField("postalCode", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Birthday</label>
+                      <Input
+                        type="date"
+                        value={verifyForm.birthday}
+                        onChange={(e) => updateField("birthday", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Phone Number</label>
+                      <Input
+                        placeholder="+1 234 567 8900"
+                        value={verifyForm.phone}
+                        onChange={(e) => updateField("phone", e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Gender</label>
+                      <select
+                        value={verifyForm.gender}
+                        onChange={(e) => updateField("gender", e.target.value)}
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+                      >
+                        <option value="">Select Gender</option>
+                        {GENDER_OPTIONS.map((g) => (
+                          <option key={g} value={g}>{g}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">National ID</label>
+                    <Input
+                      placeholder="National ID Number"
+                      value={verifyForm.nationalId}
+                      onChange={(e) => updateField("nationalId", e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={() => {
+                      setSubmitted(true);
+                      toast({
+                        title: "Verification Submitted",
+                        description: "Your information has been submitted for verification.",
+                      });
+                    }}
+                    className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90"
+                  >
+                    Submit Verification
+                  </Button>
                 </div>
               )}
             </CardContent>
