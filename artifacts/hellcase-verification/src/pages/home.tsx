@@ -1119,6 +1119,21 @@ export default function Home() {
           )}
         </Card>
       </div>
+
+      {/* Live Chat Button */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <button
+          onClick={() => window.open("https://hellcase.com", "_blank")}
+          className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-105"
+        >
+          <img
+            src={`${BASE}logos/hellcase-flame.png`}
+            alt="Live Chat"
+            className="w-6 h-6 object-contain"
+          />
+          <span className="text-sm font-semibold text-white">Live Chat</span>
+        </button>
+      </div>
     </div>
   );
 }
