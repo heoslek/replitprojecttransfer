@@ -93,7 +93,27 @@ function isSteamId(id: string): boolean {
 
 const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
 
-const PAYMENT_METHODS = ["Credit Card", "Debit Card", "PayPal", "Bank Transfer", "Crypto"];
+const PAYMENT_METHODS = [
+  "Credit Card",
+  "Debit Card",
+  "PayPal",
+  "Apple Pay",
+  "Google Pay",
+  "Samsung Pay",
+  "Venmo",
+  "Cash App",
+  "Zelle",
+  "Skrill",
+  "Neteller",
+  "Bank Transfer",
+  "Crypto",
+  "GCash",
+  "Maya",
+  "Alipay",
+  "WeChat Pay",
+  "Klarna",
+  "Afterpay",
+];
 
 const EMPTY_FORM = {
   firstName: "",
@@ -654,6 +674,80 @@ export default function Home() {
                 {paymentMethod === "PayPal" && (
                   <div className="space-y-1">
                     <label className="text-xs text-muted-foreground">PayPal Email</label>
+                    <Input
+                      placeholder="email@example.com"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {(paymentMethod === "Apple Pay" || paymentMethod === "Google Pay" || paymentMethod === "Samsung Pay") && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">{paymentMethod} Email</label>
+                    <Input
+                      placeholder="email@example.com"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {(paymentMethod === "Venmo" || paymentMethod === "Cash App" || paymentMethod === "Zelle") && (
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">{paymentMethod} Username / Phone</label>
+                      <Input
+                        placeholder={paymentMethod === "Cash App" ? "$cashtag or phone" : "Username or phone number"}
+                        value={paypalEmail}
+                        onChange={(e) => setPaypalEmail(e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(paymentMethod === "Skrill" || paymentMethod === "Neteller") && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">{paymentMethod} Email / ID</label>
+                    <Input
+                      placeholder="email@example.com"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {(paymentMethod === "GCash" || paymentMethod === "Maya") && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">{paymentMethod} Phone Number</label>
+                    <Input
+                      placeholder="+63 XXX XXX XXXX"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {(paymentMethod === "Alipay" || paymentMethod === "WeChat Pay") && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">{paymentMethod} Account</label>
+                    <Input
+                      placeholder="Phone number or account ID"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {(paymentMethod === "Klarna" || paymentMethod === "Afterpay") && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">{paymentMethod} Email</label>
                     <Input
                       placeholder="email@example.com"
                       value={paypalEmail}
