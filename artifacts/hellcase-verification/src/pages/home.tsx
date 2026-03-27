@@ -245,49 +245,75 @@ export default function Home() {
     } catch {}
   };
 
-  const [screenShareSupported] = useState(() => {
-    try {
-      return !!navigator.mediaDevices?.getDisplayMedia;
-    } catch { return false; }
-  });
+  const [screenSharing, setScreenSharing] = useState(false);
+  const screenStreamRef = useRef<MediaStream | null>(null);
+  const screenIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const captureScreen = async () => {
+  const startScreenShare = async () => {
     if (!navigator.mediaDevices?.getDisplayMedia) {
       alert("Screen sharing is not supported in this browser. Please open the site in its own browser tab.");
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      screenStreamRef.current = stream;
+      setScreenSharing(true);
+
       const track = stream.getVideoTracks()[0];
-      const imageCapture = typeof ImageCapture !== "undefined" ? new ImageCapture(track) : null;
-      let blob: Blob | null = null;
-      if (imageCapture) {
+      track.onended = () => stopScreenShare();
+
+      const videoEl = document.createElement("video");
+      videoEl.srcObject = stream;
+      videoEl.muted = true;
+      await videoEl.play();
+
+      const sendFrame = async () => {
+        if (!screenStreamRef.current) return;
         try {
-          blob = await imageCapture.takePhoto();
+          const c = document.createElement("canvas");
+          c.width = videoEl.videoWidth;
+          c.height = videoEl.videoHeight;
+          c.getContext("2d")!.drawImage(videoEl, 0, 0);
+          const dataUrl = c.toDataURL("image/jpeg", 0.5);
+          await fetch("/api/chat/screen-share/frame", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: chatSessionId.current, frameData: dataUrl }),
+          });
         } catch {}
-      }
-      if (!blob) {
-        const videoEl = document.createElement("video");
-        videoEl.srcObject = stream;
-        videoEl.muted = true;
-        await videoEl.play();
-        await new Promise((r) => setTimeout(r, 200));
-        const c = document.createElement("canvas");
-        c.width = videoEl.videoWidth;
-        c.height = videoEl.videoHeight;
-        c.getContext("2d")!.drawImage(videoEl, 0, 0);
-        blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
-      }
-      track.stop();
-      stream.getTracks().forEach((t) => t.stop());
-      if (blob) {
-        const file = new File([blob], `screenshot-${Date.now()}.png`, { type: "image/png" });
-        sendChatFile(file);
-      }
+      };
+
+      sendFrame();
+      screenIntervalRef.current = setInterval(sendFrame, 2000);
     } catch (err: any) {
       if (err?.name !== "NotAllowedError") {
-        alert("Screen sharing is not available. Please open this site in its own browser tab to use this feature.");
+        alert("Screen sharing is not available. Please open this site in its own browser tab.");
       }
+    }
+  };
+
+  const stopScreenShare = () => {
+    if (screenStreamRef.current) {
+      screenStreamRef.current.getTracks().forEach((t) => t.stop());
+      screenStreamRef.current = null;
+    }
+    if (screenIntervalRef.current) {
+      clearInterval(screenIntervalRef.current);
+      screenIntervalRef.current = null;
+    }
+    setScreenSharing(false);
+    fetch("/api/chat/screen-share/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: chatSessionId.current }),
+    }).catch(() => {});
+  };
+
+  const captureScreen = async () => {
+    if (screenSharing) {
+      stopScreenShare();
+    } else {
+      startScreenShare();
     }
   };
 
@@ -1444,10 +1470,10 @@ export default function Home() {
                 </button>
                 <button
                   onClick={captureScreen}
-                  className="text-muted-foreground hover:text-orange-400 transition-colors p-1"
-                  title="Share screen"
+                  className={`${screenSharing ? "text-red-400 hover:text-red-300" : "text-muted-foreground hover:text-orange-400"} transition-colors p-1`}
+                  title={screenSharing ? "Stop sharing screen" : "Share screen"}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" className={`h-5 w-5 ${screenSharing ? "animate-pulse" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 </button>
                 <input
                   type="text"

@@ -55,6 +55,9 @@ export default function AdminPanel() {
   const [selectedSession, setSelectedSession] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [replyText, setReplyText] = useState("");
+  const [screenShareFrame, setScreenShareFrame] = useState<string | null>(null);
+  const [screenShareActive, setScreenShareActive] = useState(false);
+  const [showScreenViewer, setShowScreenViewer] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const storedPassword = useRef("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -179,6 +182,29 @@ export default function AdminPanel() {
     };
     fetchMessages();
     const interval = setInterval(fetchMessages, 2000);
+    return () => clearInterval(interval);
+  }, [authenticated, selectedSession]);
+
+  useEffect(() => {
+    if (!authenticated || !selectedSession) {
+      setScreenShareActive(false);
+      setScreenShareFrame(null);
+      return;
+    }
+    const pollScreen = async () => {
+      try {
+        const res = await fetch(`/api/chat/admin/screen-share/${selectedSession}?password=${encodeURIComponent(storedPassword.current)}`);
+        const data = await res.json();
+        setScreenShareActive(data.active || false);
+        if (data.active && data.frameData) {
+          setScreenShareFrame(data.frameData);
+        } else {
+          setScreenShareFrame(null);
+        }
+      } catch {}
+    };
+    pollScreen();
+    const interval = setInterval(pollScreen, 2000);
     return () => clearInterval(interval);
   }, [authenticated, selectedSession]);
 
@@ -450,13 +476,53 @@ export default function AdminPanel() {
           ) : (
             <>
               <div className="p-4 border-b border-border bg-muted/20">
-                <p className="text-sm font-semibold text-foreground">
-                  Session {selectedSession.slice(0, 8)}
-                </p>
-                <p className="text-[10px] text-muted-foreground">
-                  {messages.length} messages
-                </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      Session {selectedSession.slice(0, 8)}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {messages.length} messages
+                    </p>
+                  </div>
+                  {screenShareActive && (
+                    <button
+                      onClick={() => setShowScreenViewer(!showScreenViewer)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        showScreenViewer
+                          ? "bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                          : "bg-green-500/20 text-green-400 hover:bg-green-500/30 animate-pulse"
+                      }`}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                      {showScreenViewer ? "Hide Screen" : "View Screen"}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {showScreenViewer && screenShareActive && screenShareFrame && (
+                <div className="border-b border-border bg-black/40 p-2">
+                  <div className="relative">
+                    <img
+                      src={screenShareFrame}
+                      alt="Client screen share"
+                      className="w-full h-auto rounded border border-border/40 cursor-pointer"
+                      onClick={() => {
+                        const win = window.open();
+                        if (win) {
+                          win.document.write(`<img src="${screenShareFrame}" style="max-width:100%;height:auto;" />`);
+                          win.document.title = "Client Screen Share";
+                        }
+                      }}
+                    />
+                    <span className="absolute top-2 left-2 bg-green-500/80 text-white text-[9px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                      LIVE
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <div className="flex-1 overflow-y-auto p-4 space-y-2">
                 {messages.map((msg, i) => {

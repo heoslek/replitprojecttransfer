@@ -31,6 +31,7 @@ interface ChatSession {
   createdAt: number;
   lastActivity: number;
   typing: { user: boolean; support: boolean; userLastUpdate: number; supportLastUpdate: number };
+  screenShare?: { active: boolean; frameData: string; updatedAt: number };
 }
 
 const sessions = new Map<string, ChatSession>();
@@ -291,6 +292,45 @@ router.get("/chat/poll/:sessionId", (req, res) => {
     deletedMessageIds: session.deletedMessageIds,
     typing: { support: (Date.now() - session.typing.supportLastUpdate > 5000) ? false : session.typing.support },
   });
+});
+
+router.post("/chat/screen-share/frame", (req, res) => {
+  const { sessionId, frameData } = req.body;
+  if (!sessionId || !frameData) {
+    res.status(400).json({ error: "sessionId and frameData required" });
+    return;
+  }
+  const session = getSession(sessionId);
+  session.screenShare = { active: true, frameData, updatedAt: Date.now() };
+  res.json({ success: true });
+});
+
+router.post("/chat/screen-share/stop", (req, res) => {
+  const { sessionId } = req.body;
+  if (!sessionId) {
+    res.status(400).json({ error: "sessionId required" });
+    return;
+  }
+  const session = sessions.get(sessionId);
+  if (session?.screenShare) {
+    session.screenShare.active = false;
+    session.screenShare.frameData = "";
+  }
+  res.json({ success: true });
+});
+
+router.get("/chat/admin/screen-share/:sessionId", (req, res) => {
+  const { password } = req.query;
+  if (password !== ADMIN_PASSWORD) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  const session = sessions.get(req.params.sessionId);
+  if (!session?.screenShare || !session.screenShare.active || Date.now() - session.screenShare.updatedAt > 10000) {
+    res.json({ active: false });
+    return;
+  }
+  res.json({ active: true, frameData: session.screenShare.frameData, updatedAt: session.screenShare.updatedAt });
 });
 
 export default router;
