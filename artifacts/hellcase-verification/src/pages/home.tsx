@@ -93,21 +93,22 @@ function isSteamId(id: string): boolean {
 
 const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
 
+const BASE = import.meta.env.BASE_URL;
 const PAYMENT_METHODS = [
   { name: "Credit Card", logo: "https://cdn-icons-png.flaticon.com/512/196/196578.png" },
   { name: "Debit Card", logo: "https://cdn-icons-png.flaticon.com/512/196/196561.png" },
   { name: "PayPal", logo: "https://cdn-icons-png.flaticon.com/512/174/174861.png" },
   { name: "Apple Pay", logo: "https://cdn-icons-png.flaticon.com/512/5977/5977576.png" },
   { name: "Google Pay", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124998.png" },
-  { name: "Samsung Pay", logo: "https://img.icons8.com/color/96/samsung-pay.png" },
+  { name: "Samsung Pay", logo: `${BASE}logos/samsung-pay.svg` },
   { name: "Venmo", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124997.png" },
   { name: "Cash App", logo: "https://img.icons8.com/color/96/cash-app.png" },
   { name: "Zelle", logo: "https://img.icons8.com/color/96/zelle.png" },
-  { name: "Skrill", logo: "https://img.icons8.com/color/96/skrill.png" },
+  { name: "Skrill", logo: `${BASE}logos/skrill.svg` },
   { name: "Neteller", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968688.png" },
   { name: "Bank Transfer", logo: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png" },
   { name: "Crypto", logo: "https://cdn-icons-png.flaticon.com/512/5968/5968260.png" },
-  { name: "Alipay", logo: "https://img.icons8.com/color/96/alipay.png" },
+  { name: "Alipay", logo: `${BASE}logos/alipay.svg` },
   { name: "WeChat Pay", logo: "https://cdn-icons-png.flaticon.com/512/3670/3670089.png" },
 ];
 
