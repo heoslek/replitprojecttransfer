@@ -341,7 +341,10 @@ export default function Home() {
   };
 
   return (
-    <div className="dark min-h-screen w-full bg-background bg-animated">
+    <div className="dark min-h-screen w-full bg-animated">
+      <div className="bg-grid" />
+      <div className="bg-scan-line" />
+      <div className="bg-vignette" />
       <div className="particle particle-1" />
       <div className="particle particle-2" />
       <div className="particle particle-3" />
@@ -350,8 +353,14 @@ export default function Home() {
       <div className="particle particle-6" />
       <div className="particle particle-7" />
       <div className="particle particle-8" />
+      <div className="ember ember-1" />
+      <div className="ember ember-2" />
+      <div className="ember ember-3" />
+      <div className="ember ember-4" />
+      <div className="ember ember-5" />
       <div className="glow-orb glow-orb-1" />
       <div className="glow-orb glow-orb-2" />
+      <div className="glow-orb glow-orb-3" />
 
       <div className="relative z-10 flex flex-col items-center min-h-screen px-4 py-12">
         <div className="flex items-center gap-3 mb-8 mt-8">

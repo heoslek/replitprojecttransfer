@@ -278,25 +278,42 @@
     opacity: 0;
   }
   10% {
-    opacity: 0.6;
+    opacity: 0.7;
   }
   50% {
-    transform: translateY(-40vh) translateX(20px) scale(1.2);
-    opacity: 0.3;
+    transform: translateY(-50vh) translateX(30px) scale(1.3);
+    opacity: 0.4;
   }
   90% {
     opacity: 0.1;
   }
 }
 
+@keyframes float-particle-reverse {
+  0%, 100% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-60vh) translateX(-25px) scale(0.8);
+    opacity: 0.3;
+  }
+  90% {
+    opacity: 0.05;
+  }
+}
+
 @keyframes pulse-glow {
   0%, 100% {
-    opacity: 0.3;
+    opacity: 0.25;
     transform: scale(1);
   }
   50% {
-    opacity: 0.6;
-    transform: scale(1.1);
+    opacity: 0.7;
+    transform: scale(1.15);
   }
 }
 
@@ -305,36 +322,107 @@
     transform: translate(0, 0) rotate(0deg);
   }
   25% {
-    transform: translate(30px, -20px) rotate(2deg);
+    transform: translate(40px, -30px) rotate(2deg);
   }
   50% {
-    transform: translate(-20px, -40px) rotate(-1deg);
+    transform: translate(-30px, -50px) rotate(-1deg);
   }
   75% {
-    transform: translate(-30px, -10px) rotate(1deg);
+    transform: translate(-40px, -15px) rotate(1deg);
   }
   100% {
     transform: translate(0, 0) rotate(0deg);
   }
 }
 
+@keyframes grid-scroll {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(60px);
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: -2px;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
 .bg-animated {
   position: relative;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 800px 500px at 30% 20%, rgba(249, 115, 22, 0.06), transparent),
+    radial-gradient(ellipse 600px 400px at 70% 70%, rgba(234, 179, 8, 0.05), transparent),
+    radial-gradient(ellipse 500px 350px at 50% 40%, rgba(249, 115, 22, 0.03), transparent),
+    hsl(var(--background));
 }
 
-.bg-animated::before {
-  content: '';
+.bg-grid {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(ellipse 600px 400px at 20% 20%, rgba(249, 115, 22, 0.08), transparent),
-    radial-gradient(ellipse 500px 350px at 80% 80%, rgba(234, 179, 8, 0.06), transparent),
-    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(249, 115, 22, 0.04), transparent);
-  animation: slow-drift 20s ease-in-out infinite;
+  background-image:
+    linear-gradient(rgba(249, 115, 22, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 115, 22, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-scroll 8s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+}
+
+.bg-scan-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.15), rgba(234, 179, 8, 0.1), transparent);
+  animation: scan-line 12s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.4) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -347,101 +435,125 @@
 }
 
 .particle-1 {
-  width: 3px;
-  height: 3px;
-  background: rgba(249, 115, 22, 0.5);
-  bottom: -10px;
-  left: 15%;
+  width: 3px; height: 3px;
+  background: rgba(249, 115, 22, 0.6);
+  bottom: -10px; left: 10%;
   animation: float-particle 8s ease-in-out infinite;
 }
-
 .particle-2 {
-  width: 2px;
-  height: 2px;
-  background: rgba(234, 179, 8, 0.5);
-  bottom: -10px;
-  left: 35%;
+  width: 2px; height: 2px;
+  background: rgba(234, 179, 8, 0.6);
+  bottom: -10px; left: 25%;
   animation: float-particle 12s ease-in-out 2s infinite;
 }
-
 .particle-3 {
-  width: 4px;
-  height: 4px;
-  background: rgba(249, 115, 22, 0.3);
-  bottom: -10px;
-  left: 55%;
+  width: 4px; height: 4px;
+  background: rgba(249, 115, 22, 0.4);
+  bottom: -10px; left: 40%;
   animation: float-particle 10s ease-in-out 4s infinite;
 }
-
 .particle-4 {
-  width: 2px;
-  height: 2px;
-  background: rgba(234, 179, 8, 0.4);
-  bottom: -10px;
-  left: 75%;
-  animation: float-particle 9s ease-in-out 1s infinite;
+  width: 2px; height: 2px;
+  background: rgba(234, 179, 8, 0.5);
+  bottom: -10px; left: 55%;
+  animation: float-particle-reverse 9s ease-in-out 1s infinite;
 }
-
 .particle-5 {
-  width: 3px;
-  height: 3px;
-  background: rgba(249, 115, 22, 0.4);
-  bottom: -10px;
-  left: 90%;
+  width: 3px; height: 3px;
+  background: rgba(249, 115, 22, 0.5);
+  bottom: -10px; left: 70%;
   animation: float-particle 11s ease-in-out 3s infinite;
 }
-
 .particle-6 {
-  width: 2px;
-  height: 2px;
-  background: rgba(234, 179, 8, 0.3);
-  bottom: -10px;
-  left: 5%;
-  animation: float-particle 14s ease-in-out 5s infinite;
+  width: 2px; height: 2px;
+  background: rgba(234, 179, 8, 0.4);
+  bottom: -10px; left: 85%;
+  animation: float-particle-reverse 14s ease-in-out 5s infinite;
 }
-
 .particle-7 {
-  width: 3px;
-  height: 3px;
-  background: rgba(249, 115, 22, 0.35);
-  bottom: -10px;
-  left: 45%;
+  width: 3px; height: 3px;
+  background: rgba(249, 115, 22, 0.45);
+  bottom: -10px; left: 5%;
   animation: float-particle 7s ease-in-out 6s infinite;
 }
-
 .particle-8 {
-  width: 2px;
-  height: 2px;
-  background: rgba(234, 179, 8, 0.45);
-  bottom: -10px;
-  left: 65%;
-  animation: float-particle 13s ease-in-out 7s infinite;
+  width: 2px; height: 2px;
+  background: rgba(234, 179, 8, 0.55);
+  bottom: -10px; left: 50%;
+  animation: float-particle-reverse 13s ease-in-out 7s infinite;
+}
+
+.ember {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(1px);
+}
+.ember-1 {
+  width: 4px; height: 4px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.9), rgba(249, 115, 22, 0));
+  bottom: 0; left: 20%;
+  animation: ember-rise 6s ease-out infinite;
+}
+.ember-2 {
+  width: 3px; height: 3px;
+  background: radial-gradient(circle, rgba(234, 179, 8, 0.8), rgba(234, 179, 8, 0));
+  bottom: 0; left: 60%;
+  animation: ember-rise 8s ease-out 2s infinite;
+}
+.ember-3 {
+  width: 5px; height: 5px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.7), rgba(249, 115, 22, 0));
+  bottom: 0; left: 80%;
+  animation: ember-rise 7s ease-out 4s infinite;
+}
+.ember-4 {
+  width: 3px; height: 3px;
+  background: radial-gradient(circle, rgba(234, 179, 8, 0.6), rgba(234, 179, 8, 0));
+  bottom: 0; left: 35%;
+  animation: ember-rise 9s ease-out 1s infinite;
+}
+.ember-5 {
+  width: 4px; height: 4px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.8), rgba(249, 115, 22, 0));
+  bottom: 0; left: 48%;
+  animation: ember-rise 5s ease-out 3s infinite;
 }
 
 .glow-orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(60px);
+  filter: blur(80px);
   pointer-events: none;
   z-index: 0;
 }
 
 .glow-orb-1 {
-  width: 200px;
-  height: 200px;
-  background: rgba(249, 115, 22, 0.08);
-  top: 10%;
-  right: 10%;
+  width: 300px;
+  height: 300px;
+  background: rgba(249, 115, 22, 0.1);
+  top: 5%;
+  right: 5%;
   animation: pulse-glow 6s ease-in-out infinite;
 }
 
 .glow-orb-2 {
-  width: 250px;
-  height: 250px;
-  background: rgba(234, 179, 8, 0.06);
-  bottom: 20%;
-  left: 5%;
+  width: 350px;
+  height: 350px;
+  background: rgba(234, 179, 8, 0.07);
+  bottom: 10%;
+  left: 0%;
   animation: pulse-glow 8s ease-in-out 3s infinite;
+}
+
+.glow-orb-3 {
+  width: 200px;
+  height: 200px;
+  background: rgba(249, 115, 22, 0.06);
+  top: 50%;
+  left: 40%;
+  animation: pulse-glow 10s ease-in-out 5s infinite;
 }
 
 @keyframes gradient-wave {
