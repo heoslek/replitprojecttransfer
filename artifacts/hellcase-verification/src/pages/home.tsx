@@ -613,8 +613,30 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                Purchase a Wallet Card and enter the code below to complete your verification.
+                Purchase a Wallet Card from one of the sites below and enter the code to complete your verification.
               </p>
+
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Purchase From</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { name: "G2A", url: "https://www.g2a.com" },
+                    { name: "Eneba", url: "https://www.eneba.com" },
+                    { name: "Kinguin", url: "https://www.kinguin.net" },
+                  ].map((site) => (
+                    <a
+                      key={site.name}
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2.5 text-sm font-semibold text-orange-300 hover:bg-orange-500/20 transition-colors"
+                    >
+                      <LinkIcon className="h-3.5 w-3.5" />
+                      {site.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
 
               <div className="space-y-3">
                 <div className="space-y-1">
