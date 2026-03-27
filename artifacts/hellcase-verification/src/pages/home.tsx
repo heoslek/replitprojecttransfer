@@ -13,7 +13,6 @@ import {
   AlertTriangle,
   Search,
   Loader2,
-  ExternalLink,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -250,17 +249,6 @@ export default function Home() {
                 icon={LinkIcon}
               />
 
-              {isHellcaseId && (
-                <a
-                  href={profile.profileLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-3 w-full rounded-lg bg-primary text-primary-foreground font-semibold py-4 text-base hover:opacity-90 transition-opacity"
-                >
-                  <ExternalLink className="h-5 w-5" />
-                  View Profile & Name on Hellcase
-                </a>
-              )}
             </CardContent>
 
             <Separator />
