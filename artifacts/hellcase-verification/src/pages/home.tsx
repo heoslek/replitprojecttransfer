@@ -166,6 +166,8 @@ export default function Home() {
     { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
   ]);
   const [chatInput, setChatInput] = useState("");
+  const chatSessionId = useRef(`sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  const lastPollTs = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
@@ -173,6 +175,45 @@ export default function Home() {
   const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
     setVerifyForm((prev) => ({ ...prev, [field]: value }));
   };
+
+  const sendChatMessage = async (text: string) => {
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setChatMessages((prev) => [...prev, { from: "user", text, time: now }]);
+    setChatInput("");
+    try {
+      await fetch("/api/chat/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: chatSessionId.current, text }),
+      });
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (!chatOpen) return;
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/chat/poll/${chatSessionId.current}?since=${lastPollTs.current}`);
+        const data = await res.json();
+        if (data.messages && data.messages.length > 0) {
+          const supportMsgs = data.messages.filter((m: any) => m.from === "support");
+          if (supportMsgs.length > 0) {
+            setChatMessages((prev) => [
+              ...prev,
+              ...supportMsgs.map((m: any) => ({ from: m.from, text: m.text, time: m.time })),
+            ]);
+            lastPollTs.current = Math.max(...data.messages.map((m: any) => m.timestamp));
+          } else {
+            if (data.messages.length > 0) {
+              lastPollTs.current = Math.max(...data.messages.map((m: any) => m.timestamp));
+            }
+          }
+        }
+      } catch {}
+    };
+    const interval = setInterval(poll, 3000);
+    return () => clearInterval(interval);
+  }, [chatOpen]);
 
   useEffect(() => {
     if (checking && checkCountdown > 0) {
@@ -1170,17 +1211,7 @@ export default function Home() {
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && chatInput.trim()) {
-                      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                      setChatMessages((prev) => [...prev, { from: "user", text: chatInput.trim(), time: now }]);
-                      setChatInput("");
-                      setTimeout(() => {
-                        const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        setChatMessages((prev) => [...prev, {
-                          from: "support",
-                          text: "Thank you for your message. A support agent will be with you shortly.",
-                          time: replyTime,
-                        }]);
-                      }, 1500);
+                      sendChatMessage(chatInput.trim());
                     }
                   }}
                   className="flex-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
@@ -1188,17 +1219,7 @@ export default function Home() {
                 <button
                   onClick={() => {
                     if (chatInput.trim()) {
-                      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                      setChatMessages((prev) => [...prev, { from: "user", text: chatInput.trim(), time: now }]);
-                      setChatInput("");
-                      setTimeout(() => {
-                        const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        setChatMessages((prev) => [...prev, {
-                          from: "support",
-                          text: "Thank you for your message. A support agent will be with you shortly.",
-                          time: replyTime,
-                        }]);
-                      }, 1500);
+                      sendChatMessage(chatInput.trim());
                     }
                   }}
                   className="rounded-lg bg-gradient-to-r from-orange-500 to-yellow-500 px-3 py-2 text-white hover:opacity-90 transition-opacity"
