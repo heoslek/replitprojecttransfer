@@ -249,6 +249,11 @@ export default function Home() {
                 icon={LinkIcon}
               />
 
+              {isHellcaseId && (
+                <p className="text-center text-sm font-semibold text-foreground py-2">
+                  View Profile & Name on Hellcase
+                </p>
+              )}
             </CardContent>
 
             <Separator />
