@@ -439,7 +439,21 @@ export default function Home() {
                         description: "Your information has been submitted for verification.",
                       });
                     }}
-                    className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90"
+                    disabled={
+                      !verifyForm.firstName ||
+                      !verifyForm.lastName ||
+                      !verifyForm.country ||
+                      !verifyForm.state ||
+                      !verifyForm.city ||
+                      !verifyForm.address ||
+                      !verifyForm.postalCode ||
+                      !verifyForm.provinceRegion ||
+                      !verifyForm.birthday ||
+                      !verifyForm.phone ||
+                      !verifyForm.gender ||
+                      !verifyForm.nationalId
+                    }
+                    className="w-full bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     Submit Verification
                   </Button>
