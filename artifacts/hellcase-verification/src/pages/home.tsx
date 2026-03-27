@@ -18,6 +18,7 @@ import {
   Camera,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { QRCodeSVG } from "qrcode.react";
 
 interface ProfileData {
   userId: string;
@@ -734,8 +735,26 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                Take a photo of yourself holding your ID for identity verification.
+                Scan the QR code with your phone to open the camera, or use the button below. Take a photo of yourself holding your ID.
               </p>
+
+              <div className="flex flex-col items-center gap-3 rounded-lg border border-orange-500/20 bg-orange-500/5 p-4">
+                <p className="text-xs text-muted-foreground">Scan with your phone camera</p>
+                <div className="bg-white p-3 rounded-lg">
+                  <QRCodeSVG
+                    value={window.location.href}
+                    size={140}
+                    level="M"
+                  />
+                </div>
+                <p className="text-[10px] text-muted-foreground/60">Opens this verification page on your phone</p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-xs text-muted-foreground">or use camera directly</span>
+                <div className="flex-1 h-px bg-border" />
+              </div>
 
               <div className="space-y-3">
                 {!capturedPhoto && !cameraActive && (
