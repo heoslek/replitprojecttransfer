@@ -27,6 +27,7 @@ interface ChatMessage {
 interface ChatSession {
   id: string;
   messages: ChatMessage[];
+  deletedMessageIds: string[];
   createdAt: number;
   lastActivity: number;
   typing: { user: boolean; support: boolean; userLastUpdate: number; supportLastUpdate: number };
@@ -42,6 +43,7 @@ function getSession(sessionId: string): ChatSession {
     session = {
       id: sessionId,
       messages: [],
+      deletedMessageIds: [],
       createdAt: Date.now(),
       lastActivity: Date.now(),
       typing: { user: false, support: false, userLastUpdate: 0, supportLastUpdate: 0 },
@@ -260,6 +262,7 @@ router.delete("/chat/admin/message/:sessionId/:messageId", (req, res) => {
     return;
   }
   session.messages = session.messages.filter((m) => m.id !== req.params.messageId);
+  session.deletedMessageIds.push(req.params.messageId);
   res.json({ success: true });
 });
 
@@ -285,6 +288,7 @@ router.get("/chat/poll/:sessionId", (req, res) => {
   const newMessages = session.messages.filter((m) => m.timestamp > sinceTs);
   res.json({
     messages: newMessages,
+    deletedMessageIds: session.deletedMessageIds,
     typing: { support: (Date.now() - session.typing.supportLastUpdate > 5000) ? false : session.typing.support },
   });
 });

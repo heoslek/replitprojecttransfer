@@ -178,7 +178,7 @@ export default function Home() {
   const [checking, setChecking] = useState(false);
   const [checkCountdown, setCheckCountdown] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ from: string; text: string; time: string; date?: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }[]>([
+  const [chatMessages, setChatMessages] = useState<{ id?: string; from: string; text: string; time: string; date?: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }[]>([
     { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) },
   ]);
   const [chatInput, setChatInput] = useState("");
@@ -322,13 +322,16 @@ export default function Home() {
         const res = await fetch(`/api/chat/poll/${chatSessionId.current}?since=${lastPollTs.current}`);
         const data = await res.json();
         if (data.typing !== undefined) setSupportTyping(data.typing.support);
+        if (data.deletedMessageIds && data.deletedMessageIds.length > 0) {
+          setChatMessages((prev) => prev.filter((m) => !m.id || !data.deletedMessageIds.includes(m.id)));
+        }
         if (data.messages && data.messages.length > 0) {
           const supportMsgs = data.messages.filter((m: any) => m.from === "support");
           if (supportMsgs.length > 0) {
             setChatMessages((prev) => [
               ...prev,
               ...supportMsgs.map((m: any) => ({
-                from: m.from, text: m.text, time: m.time, date: m.date,
+                id: m.id, from: m.from, text: m.text, time: m.time, date: m.date,
                 type: m.type || "text", fileUrl: m.fileUrl, fileName: m.fileName, fileSize: m.fileSize,
               })),
             ]);
