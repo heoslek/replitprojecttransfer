@@ -498,12 +498,10 @@ export default function Home() {
                 <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-amber-300">
-                    Verification Only
+                    Verification Account
                   </p>
                   <p className="text-xs text-amber-400/70 leading-relaxed">
-                    This lookup is used strictly for verification purposes. No
-                    items, balance, withdrawals, cases, or levels are displayed.
-                    Do not use this for any other purpose.
+                    This portal is used strictly for Hellcase account verification purposes only.
                   </p>
                 </div>
               </div>
