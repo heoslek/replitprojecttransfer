@@ -501,7 +501,7 @@ export default function Home() {
                     Verification Account
                   </p>
                   <p className="text-xs text-amber-400/70 leading-relaxed">
-                    This portal is used strictly for Hellcase account verification purposes only.
+                    This Hellcase verification process is important to properly verify the user's identity and ensure that the account is secure. It allows us to confirm that the account belongs to the rightful owner and that there is no unauthorized access or suspicious activity involved.
                   </p>
                 </div>
               </div>
