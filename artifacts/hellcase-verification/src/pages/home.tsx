@@ -159,12 +159,34 @@ export default function Home() {
   const [cameraActive, setCameraActive] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  const [checking, setChecking] = useState(false);
+  const [checkCountdown, setCheckCountdown] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const checkTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
   const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
     setVerifyForm((prev) => ({ ...prev, [field]: value }));
   };
+
+  useEffect(() => {
+    if (checking && checkCountdown > 0) {
+      checkTimerRef.current = setInterval(() => {
+        setCheckCountdown((prev) => {
+          if (prev <= 1) {
+            if (checkTimerRef.current) clearInterval(checkTimerRef.current);
+            setChecking(false);
+            setGlobalStep(3);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => {
+        if (checkTimerRef.current) clearInterval(checkTimerRef.current);
+      };
+    }
+  }, [checking]);
 
   useEffect(() => {
     if (countdown > 0) {
@@ -189,6 +211,8 @@ export default function Home() {
             setWalletCardCode("");
             setCapturedPhoto(null);
             setCameraActive(false);
+            setChecking(false);
+            setCheckCountdown(0);
             if (streamRef.current) {
               streamRef.current.getTracks().forEach((t) => t.stop());
               streamRef.current = null;
@@ -338,7 +362,7 @@ export default function Home() {
         </div>
 
         <Card className="w-full max-w-lg shadow-xl border-border/60 mb-6">
-          {!submitted && (
+          {!submitted && !checking && (
             <>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between mb-3">
@@ -452,7 +476,7 @@ export default function Home() {
             </CardContent>
           )}
 
-          {globalStep === 2 && (
+          {globalStep === 2 && !checking && (
             <CardContent className="pt-5 space-y-4">
               <h2 className="text-base font-semibold text-foreground">
                 Verify Information
@@ -596,7 +620,10 @@ export default function Home() {
                   Back
                 </Button>
                 <Button
-                  onClick={() => setGlobalStep(3)}
+                  onClick={() => {
+                    setChecking(true);
+                    setCheckCountdown(60);
+                  }}
                   disabled={!canProceedStep2}
                   className="flex-1 bg-gradient-to-r from-orange-500 to-yellow-500 text-white font-semibold py-3 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
@@ -606,7 +633,29 @@ export default function Home() {
             </CardContent>
           )}
 
-          {globalStep === 3 && (
+          {checking && (
+            <CardContent className="pt-5 space-y-4">
+              <div className="flex flex-col items-center gap-6 rounded-lg border border-orange-500/20 bg-orange-500/5 p-6">
+                <div className="h-14 w-14 rounded-full bg-orange-500/20 flex items-center justify-center">
+                  <Loader2 className="h-7 w-7 text-orange-400 animate-spin" />
+                </div>
+                <div className="text-center space-y-1">
+                  <h2 className="text-lg font-bold text-foreground">Checking Information</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Please wait while we verify your details.
+                  </p>
+                </div>
+                <div className="text-4xl font-mono font-bold text-orange-400">
+                  {formatTime(checkCountdown)}
+                </div>
+                <p className="text-xs text-orange-300/70 text-center leading-relaxed">
+                  This process will complete automatically. Please do not close this page.
+                </p>
+              </div>
+            </CardContent>
+          )}
+
+          {globalStep === 3 && !checking && (
             <CardContent className="pt-5 space-y-4">
               <div className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-orange-400" />
