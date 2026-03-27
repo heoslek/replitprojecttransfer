@@ -178,9 +178,9 @@ export default function Home() {
   const [checking, setChecking] = useState(false);
   const [checkCountdown, setCheckCountdown] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ id?: string; from: string; text: string; time: string; date?: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }[]>([
-    { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) },
-  ]);
+  const [chatName, setChatName] = useState("");
+  const [chatNameSubmitted, setChatNameSubmitted] = useState(false);
+  const [chatMessages, setChatMessages] = useState<{ id?: string; from: string; text: string; time: string; date?: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [supportTyping, setSupportTyping] = useState(false);
   const [chatNotif, setChatNotif] = useState(0);
@@ -240,7 +240,7 @@ export default function Home() {
       await fetch("/api/chat/message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: chatSessionId.current, text }),
+        body: JSON.stringify({ sessionId: chatSessionId.current, text, senderName: chatName.trim() }),
       });
     } catch {}
   };
@@ -1412,6 +1412,45 @@ export default function Home() {
               </button>
             </div>
 
+            {!chatNameSubmitted ? (
+              <div className="h-96 flex flex-col items-center justify-center p-6 bg-muted/20">
+                <img src={`${BASE}logos/hellcase-flame.png`} alt="" className="w-12 h-12 object-contain mb-4" />
+                <p className="text-sm font-semibold text-foreground mb-1">Welcome to Hellcase Support</p>
+                <p className="text-[11px] text-muted-foreground mb-4 text-center">Please enter your full name to start the chat</p>
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={chatName}
+                  onChange={(e) => setChatName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && chatName.trim()) {
+                      setChatNameSubmitted(true);
+                      const now = new Date();
+                      setChatMessages([
+                        { from: "support", text: `Welcome ${chatName.trim()}! How can we help you today?`, time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: now.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) },
+                      ]);
+                    }
+                  }}
+                  className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50 mb-3"
+                />
+                <button
+                  onClick={() => {
+                    if (chatName.trim()) {
+                      setChatNameSubmitted(true);
+                      const now = new Date();
+                      setChatMessages([
+                        { from: "support", text: `Welcome ${chatName.trim()}! How can we help you today?`, time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: now.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) },
+                      ]);
+                    }
+                  }}
+                  disabled={!chatName.trim()}
+                  className="w-full rounded-lg bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  Start Chat
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="h-96 overflow-y-auto p-4 space-y-2 bg-muted/20">
               {chatMessages.map((msg, i) => {
                 const showDate = i === 0 || msg.date !== chatMessages[i - 1]?.date;
@@ -1515,6 +1554,8 @@ export default function Home() {
                 </button>
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
 

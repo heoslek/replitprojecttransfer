@@ -32,6 +32,7 @@ interface ChatSession {
   lastActivity: number;
   typing: { user: boolean; support: boolean; userLastUpdate: number; supportLastUpdate: number };
   screenShare?: { active: boolean; frameData: string; updatedAt: number };
+  senderName?: string;
 }
 
 const sessions = new Map<string, ChatSession>();
@@ -70,13 +71,16 @@ function makeMsg(sessionId: string, from: "user" | "support", text: string, type
 }
 
 router.post("/chat/message", (req, res) => {
-  const { sessionId, text } = req.body;
+  const { sessionId, text, senderName } = req.body;
   if (!sessionId || !text) {
     res.status(400).json({ error: "sessionId and text are required" });
     return;
   }
 
   const session = getSession(sessionId);
+  if (senderName && !session.senderName) {
+    session.senderName = senderName;
+  }
   const msg = makeMsg(sessionId, "user", text);
   session.messages.push(msg);
   session.lastActivity = Date.now();
@@ -209,6 +213,7 @@ router.get("/chat/admin/sessions", (req, res) => {
       lastActivity: s.lastActivity,
       createdAt: s.createdAt,
       typing: s.typing.user && (Date.now() - s.typing.userLastUpdate < 5000),
+      senderName: s.senderName || null,
     }));
 
   res.json({ sessions: allSessions });

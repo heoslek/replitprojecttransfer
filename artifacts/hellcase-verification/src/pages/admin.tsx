@@ -45,6 +45,7 @@ interface SessionSummary {
   lastActivity: number;
   createdAt: number;
   typing?: boolean;
+  senderName?: string | null;
 }
 
 export default function AdminPanel() {
@@ -435,7 +436,7 @@ export default function AdminPanel() {
               >
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-semibold text-foreground truncate">
-                    Session {s.id.slice(0, 8)}
+                    {s.senderName || `Session ${s.id.slice(0, 8)}`}
                   </p>
                   <span className="text-[9px] text-muted-foreground">
                     {new Date(s.lastActivity).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -479,7 +480,7 @@ export default function AdminPanel() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
-                      Session {selectedSession.slice(0, 8)}
+                      {sessions.find((s) => s.id === selectedSession)?.senderName || `Session ${selectedSession.slice(0, 8)}`}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {messages.length} messages
