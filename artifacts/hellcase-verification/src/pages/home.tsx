@@ -10,16 +10,10 @@ import {
   ShieldCheck,
   User,
   Link as LinkIcon,
-  AtSign,
   AlertTriangle,
   Search,
   Loader2,
-  Globe,
-  Clock,
-  MapPin,
-  UserCircle,
   ExternalLink,
-  Info,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -28,11 +22,6 @@ interface ProfileData {
   username: string;
   avatar?: string;
   profileLink: string;
-  steamProfileLink?: string;
-  accountCreated?: string;
-  lastOnline?: string;
-  realName?: string;
-  country?: string;
   found: boolean;
 }
 
@@ -91,24 +80,6 @@ function CopyField({
           )}
         </Button>
       </div>
-    </div>
-  );
-}
-
-function InfoRow({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 py-2">
-      <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
-      <span className="text-xs text-muted-foreground w-24 shrink-0">{label}</span>
-      <span className="text-sm text-foreground">{value}</span>
     </div>
   );
 }
@@ -251,11 +222,6 @@ export default function Home() {
                     <h2 className="text-lg font-semibold text-foreground">
                       {isSteamId(profile.userId) ? profile.username : `Hellcase ID: ${profile.userId}`}
                     </h2>
-                    {profile.realName && (
-                      <p className="text-sm text-muted-foreground">
-                        {profile.realName}
-                      </p>
-                    )}
                     {isHellcaseId && (
                       <p className="text-xs text-muted-foreground mt-0.5">
                         View profile on Hellcase to see username
@@ -276,6 +242,12 @@ export default function Home() {
             <Separator />
 
             <CardContent className="pt-5 space-y-3">
+              <CopyField
+                label="Hellcase Profile"
+                value={profile.profileLink}
+                icon={LinkIcon}
+              />
+
               {isHellcaseId && (
                 <a
                   href={profile.profileLink}
@@ -286,65 +258,6 @@ export default function Home() {
                   <ExternalLink className="h-5 w-5" />
                   View Profile & Name on Hellcase
                 </a>
-              )}
-
-              {isHellcaseId && (
-                <div className="flex items-start gap-3 rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
-                  <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-blue-300 leading-relaxed">
-                    The profile name and avatar are displayed on the Hellcase
-                    profile page. Click the button above to view the full
-                    profile including the username directly on Hellcase.
-                  </p>
-                </div>
-              )}
-
-              <CopyField
-                label={isSteamId(profile.userId) ? "Steam ID" : "Hellcase User ID"}
-                value={profile.userId}
-                icon={User}
-              />
-
-              {isSteamId(profile.userId) && (
-                <CopyField
-                  label="Username"
-                  value={profile.username}
-                  icon={AtSign}
-                />
-              )}
-
-              <CopyField
-                label="Hellcase Profile Link"
-                value={profile.profileLink}
-                icon={LinkIcon}
-              />
-
-              {profile.steamProfileLink && (
-                <CopyField
-                  label="Steam Profile"
-                  value={profile.steamProfileLink}
-                  icon={Globe}
-                />
-              )}
-
-              {(profile.realName || profile.country || profile.accountCreated || profile.lastOnline) && (
-                <>
-                  <Separator className="my-3" />
-                  <div className="space-y-1">
-                    {profile.realName && (
-                      <InfoRow icon={UserCircle} label="Real Name" value={profile.realName} />
-                    )}
-                    {profile.country && (
-                      <InfoRow icon={MapPin} label="Location" value={profile.country} />
-                    )}
-                    {profile.accountCreated && (
-                      <InfoRow icon={Clock} label="Member Since" value={profile.accountCreated} />
-                    )}
-                    {profile.lastOnline && (
-                      <InfoRow icon={Clock} label="Status" value={profile.lastOnline} />
-                    )}
-                  </div>
-                </>
               )}
             </CardContent>
 
