@@ -59,6 +59,18 @@ export default function AdminPanel() {
   const storedPassword = useRef("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notifAudioRef = useRef<any>(null);
+  const prevMsgCountRef = useRef(0);
+
+  useEffect(() => {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.sin(2 * Math.PI * 880 * i / ctx.sampleRate) * Math.exp(-i / (ctx.sampleRate * 0.05));
+    }
+    notifAudioRef.current = { play: () => { const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); } };
+  }, []);
 
   const handleLogin = async () => {
     try {
@@ -99,7 +111,13 @@ export default function AdminPanel() {
       try {
         const res = await fetch(`/api/chat/admin/messages/${selectedSession}?password=${encodeURIComponent(storedPassword.current)}`);
         const data = await res.json();
-        setMessages(data.messages || []);
+        const msgs = data.messages || [];
+        const userMsgs = msgs.filter((m: ChatMessage) => m.from === "user");
+        if (userMsgs.length > prevMsgCountRef.current && prevMsgCountRef.current > 0) {
+          try { notifAudioRef.current?.play(); } catch {}
+        }
+        prevMsgCountRef.current = userMsgs.length;
+        setMessages(msgs);
       } catch {}
     };
     fetchMessages();
