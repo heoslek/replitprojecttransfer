@@ -480,10 +480,6 @@ export default function Home() {
           </Card>
         )}
 
-        <p className="mt-6 text-xs text-muted-foreground text-center max-w-md">
-          Enter a Hellcase User ID or Steam ID above. Copy the details as
-          needed for the verification and live chat process.
-        </p>
       </div>
     </div>
   );
