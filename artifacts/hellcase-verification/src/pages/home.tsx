@@ -357,7 +357,7 @@ export default function Home() {
             <h1 className="text-xl font-bold tracking-tight text-gradient-wave">
               Hellcase Verification
             </h1>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-gradient-wave">
               Account verification portal
             </p>
           </div>
