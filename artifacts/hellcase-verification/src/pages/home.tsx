@@ -348,9 +348,11 @@ export default function Home() {
 
       <div className="relative z-10 flex flex-col items-center min-h-screen px-4 py-12">
         <div className="flex items-center gap-3 mb-8 mt-8">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 border border-primary/20">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-          </div>
+          <img
+            src={`${BASE}logos/hellcase-flame.png`}
+            alt="Hellcase"
+            className="w-10 h-10 object-contain"
+          />
           <div>
             <h1 className="text-xl font-bold text-foreground tracking-tight">
               Hellcase Verification
