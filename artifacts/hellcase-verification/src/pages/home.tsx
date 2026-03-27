@@ -177,7 +177,7 @@ export default function Home() {
                   value={searchId}
                   onChange={(e) => setSearchId(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="font-mono text-sm"
+                  className="font-mono text-sm bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border-orange-500/40 focus:border-yellow-500/60"
                   disabled={loading}
                 />
                 <Button
