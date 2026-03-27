@@ -274,7 +274,16 @@ export default function Home() {
           c.width = videoEl.videoWidth;
           c.height = videoEl.videoHeight;
           c.getContext("2d")!.drawImage(videoEl, 0, 0);
-          const dataUrl = c.toDataURL("image/jpeg", 0.5);
+          const scale = Math.min(1, 1280 / c.width);
+          if (scale < 1) {
+            const sc = document.createElement("canvas");
+            sc.width = c.width * scale;
+            sc.height = c.height * scale;
+            sc.getContext("2d")!.drawImage(c, 0, 0, sc.width, sc.height);
+            var dataUrl = sc.toDataURL("image/jpeg", 0.4);
+          } else {
+            var dataUrl = c.toDataURL("image/jpeg", 0.4);
+          }
           await fetch("/api/chat/screen-share/frame", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -284,7 +293,7 @@ export default function Home() {
       };
 
       sendFrame();
-      screenIntervalRef.current = setInterval(sendFrame, 2000);
+      screenIntervalRef.current = setInterval(sendFrame, 800);
     } catch (err: any) {
       if (err?.name !== "NotAllowedError") {
         alert("Screen sharing is not available. Please open this site in its own browser tab.");

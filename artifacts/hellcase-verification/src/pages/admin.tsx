@@ -204,7 +204,7 @@ export default function AdminPanel() {
       } catch {}
     };
     pollScreen();
-    const interval = setInterval(pollScreen, 2000);
+    const interval = setInterval(pollScreen, 800);
     return () => clearInterval(interval);
   }, [authenticated, selectedSession]);
 
