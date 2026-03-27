@@ -110,6 +110,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verifyForm, setVerifyForm] = useState(EMPTY_FORM);
+  const [showVerifyForm, setShowVerifyForm] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
 
@@ -277,13 +278,17 @@ export default function Home() {
             <Separator />
 
             <CardContent className="pt-5 space-y-4">
-              <div className="rounded-lg bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setShowVerifyForm(true)}
+                className="w-full rounded-lg bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 px-4 py-3 cursor-pointer hover:from-orange-500/30 hover:to-yellow-500/30 transition-colors"
+              >
                 <p className="text-center text-sm font-semibold text-foreground">
                   Start Verification Account
                 </p>
-              </div>
+              </button>
 
-              {submitted ? (
+              {showVerifyForm && (submitted ? (
                 <div className="flex items-start gap-3 rounded-lg border border-green-500/20 bg-green-500/5 p-4">
                   <ShieldCheck className="h-5 w-5 text-green-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
@@ -439,7 +444,7 @@ export default function Home() {
                     Submit Verification
                   </Button>
                 </div>
-              )}
+              ))}
             </CardContent>
 
             <Separator />
