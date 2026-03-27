@@ -1137,7 +1137,7 @@ export default function Home() {
               />
               <div className="flex-1">
                 <p className="text-sm font-bold text-white">Hellcase Support</p>
-                <p className="text-[10px] text-white/70">We typically reply instantly</p>
+                <p className="text-[10px] text-white/70">24/7 Customer Service</p>
               </div>
               <button onClick={() => setChatOpen(false)} className="text-white/80 hover:text-white text-lg font-bold">
                 ✕
