@@ -13,7 +13,11 @@ import type {
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  HealthStatus,
+  HellcaseProfile,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType } from "../custom-fetch";
@@ -92,6 +96,95 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Fetches a Hellcase user profile by their Steam/User ID
+ * @summary Look up Hellcase profile
+ */
+export const getGetHellcaseProfileUrl = (userId: string) => {
+  return `/api/hellcase/profile/${userId}`;
+};
+
+export const getHellcaseProfile = async (
+  userId: string,
+  options?: RequestInit,
+): Promise<HellcaseProfile> => {
+  return customFetch<HellcaseProfile>(getGetHellcaseProfileUrl(userId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetHellcaseProfileQueryKey = (userId: string) => {
+  return [`/api/hellcase/profile/${userId}`] as const;
+};
+
+export const getGetHellcaseProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getHellcaseProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  userId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHellcaseProfile>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetHellcaseProfileQueryKey(userId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getHellcaseProfile>>
+  > = ({ signal }) => getHellcaseProfile(userId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!userId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getHellcaseProfile>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetHellcaseProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getHellcaseProfile>>
+>;
+export type GetHellcaseProfileQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Look up Hellcase profile
+ */
+
+export function useGetHellcaseProfile<
+  TData = Awaited<ReturnType<typeof getHellcaseProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  userId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getHellcaseProfile>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetHellcaseProfileQueryOptions(userId, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

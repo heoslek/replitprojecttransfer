@@ -8,3 +8,21 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface HellcaseProfile {
+  userId: string;
+  username: string;
+  avatar?: string;
+  profileLink: string;
+  steamProfileLink?: string;
+  accountCreated?: string;
+  lastOnline?: string;
+  realName?: string;
+  country?: string;
+  found: boolean;
+}
+
+export interface ErrorResponse {
+  error: string;
+  message: string;
+}

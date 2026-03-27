@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: hellcase
+    description: Hellcase profile lookup
 paths:
   /healthz:
     get:
@@ -24,6 +26,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /hellcase/profile/{userId}:
+    get:
+      operationId: getHellcaseProfile
+      tags: [hellcase]
+      summary: Look up Hellcase profile
+      description: Fetches a Hellcase user profile by their Steam/User ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The Hellcase User ID (Steam ID)
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HellcaseProfile"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +67,41 @@ components:
           type: string
       required:
         - status
-
+    HellcaseProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: string
+        profileLink:
+          type: string
+        steamProfileLink:
+          type: string
+        accountCreated:
+          type: string
+        lastOnline:
+          type: string
+        realName:
+          type: string
+        country:
+          type: string
+        found:
+          type: boolean
+      required:
+        - userId
+        - username
+        - profileLink
+        - found
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

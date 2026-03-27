@@ -14,3 +14,24 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Fetches a Hellcase user profile by their Steam/User ID
+ * @summary Look up Hellcase profile
+ */
+export const GetHellcaseProfileParams = zod.object({
+  userId: zod.coerce.string().describe("The Hellcase User ID (Steam ID)"),
+});
+
+export const GetHellcaseProfileResponse = zod.object({
+  userId: zod.string(),
+  username: zod.string(),
+  avatar: zod.string().optional(),
+  profileLink: zod.string(),
+  steamProfileLink: zod.string().optional(),
+  accountCreated: zod.string().optional(),
+  lastOnline: zod.string().optional(),
+  realName: zod.string().optional(),
+  country: zod.string().optional(),
+  found: zod.boolean(),
+});
