@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -112,10 +112,35 @@ export default function Home() {
   const [verifyForm, setVerifyForm] = useState(EMPTY_FORM);
   const [showVerifyForm, setShowVerifyForm] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [countdown, setCountdown] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
   const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
     setVerifyForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  useEffect(() => {
+    if (countdown > 0) {
+      timerRef.current = setInterval(() => {
+        setCountdown((prev) => {
+          if (prev <= 1) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+      };
+    }
+  }, [submitted]);
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
   const handleLookup = async () => {
@@ -289,16 +314,21 @@ export default function Home() {
               </button>
 
               {showVerifyForm && (submitted ? (
-                <div className="flex items-start gap-3 rounded-lg border border-green-500/20 bg-green-500/5 p-4">
-                  <ShieldCheck className="h-5 w-5 text-green-400 shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-green-300">
-                      Verification Submitted
-                    </p>
-                    <p className="text-xs text-green-400/70 leading-relaxed">
-                      Your information has been submitted for verification.
+                <div className="flex flex-col items-center gap-4 rounded-lg border border-orange-500/20 bg-orange-500/5 p-6">
+                  <div className="flex items-center gap-2">
+                    <div className="h-3 w-3 rounded-full bg-orange-400 animate-pulse" />
+                    <p className="text-sm font-semibold text-orange-300">
+                      Verification In Progress
                     </p>
                   </div>
+                  <div className="text-4xl font-mono font-bold text-orange-400">
+                    {formatTime(countdown)}
+                  </div>
+                  <p className="text-xs text-orange-300/70 text-center leading-relaxed">
+                    {countdown > 0
+                      ? "Please wait while your verification is being processed."
+                      : "Verification time has elapsed. Please contact support if needed."}
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -434,9 +464,10 @@ export default function Home() {
                   <Button
                     onClick={() => {
                       setSubmitted(true);
+                      setCountdown(300);
                       toast({
                         title: "Verification Submitted",
-                        description: "Your information has been submitted for verification.",
+                        description: "Your verification is in progress.",
                       });
                     }}
                     disabled={
