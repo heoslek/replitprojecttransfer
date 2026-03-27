@@ -161,46 +161,48 @@ export default function Home() {
           </div>
         </div>
 
-        <Card className="w-full max-w-lg shadow-xl border-border/60 mb-6">
-          <CardHeader className="pb-4">
-            <h2 className="text-base font-semibold text-foreground">
-              Look Up Profile
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Enter a Hellcase User ID, Steam ID, or paste a Hellcase profile URL.
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="e.g. 14156127 or 76561198..."
-                value={searchId}
-                onChange={(e) => setSearchId(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className="font-mono text-sm"
-                disabled={loading}
-              />
-              <Button
-                onClick={handleLookup}
-                disabled={loading}
-                className="shrink-0"
-              >
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Search className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-
-            {error && (
-              <div className="flex items-start gap-3 rounded-lg border border-red-500/20 bg-red-500/5 p-3">
-                <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-300">{error}</p>
+        {!profile && (
+          <Card className="w-full max-w-lg shadow-xl border-border/60 mb-6">
+            <CardHeader className="pb-4">
+              <h2 className="text-base font-semibold text-foreground">
+                Look Up Profile
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Enter a Hellcase User ID, Steam ID, or paste a Hellcase profile URL.
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="e.g. 14156127 or 76561198..."
+                  value={searchId}
+                  onChange={(e) => setSearchId(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  className="font-mono text-sm"
+                  disabled={loading}
+                />
+                <Button
+                  onClick={handleLookup}
+                  disabled={loading}
+                  className="shrink-0"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                </Button>
               </div>
-            )}
-          </CardContent>
-        </Card>
+
+              {error && (
+                <div className="flex items-start gap-3 rounded-lg border border-red-500/20 bg-red-500/5 p-3">
+                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+                  <p className="text-sm text-red-300">{error}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {profile && (
           <Card className="w-full max-w-lg shadow-xl border-border/60 animate-in fade-in slide-in-from-bottom-4 duration-300">
