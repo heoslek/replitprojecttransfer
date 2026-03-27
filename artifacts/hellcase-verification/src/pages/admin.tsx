@@ -59,38 +59,72 @@ export default function AdminPanel() {
   const storedPassword = useRef("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const notifAudioRef = useRef<any>(null);
   const prevMsgCountRef = useRef(0);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const titleIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const originalTitle = useRef(document.title);
+
+  const getAudioCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+    return audioCtxRef.current;
+  };
+
+  const playNotifSound = () => {
+    try {
+      const ctx = getAudioCtx();
+      const notes = [
+        { freq: 293.66, start: 0, dur: 0.12 },
+        { freq: 293.66, start: 0.13, dur: 0.08 },
+        { freq: 369.99, start: 0.22, dur: 0.1 },
+        { freq: 440.00, start: 0.33, dur: 0.12 },
+        { freq: 587.33, start: 0.46, dur: 0.25 },
+        { freq: 523.25, start: 0.72, dur: 0.08 },
+        { freq: 440.00, start: 0.81, dur: 0.08 },
+        { freq: 369.99, start: 0.90, dur: 0.15 },
+      ];
+      const now = ctx.currentTime;
+      notes.forEach(({ freq, start, dur }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.01);
+      });
+    } catch {}
+  };
+
+  const flashTitle = () => {
+    if (titleIntervalRef.current) return;
+    let toggle = false;
+    titleIntervalRef.current = setInterval(() => {
+      document.title = toggle ? originalTitle.current : "James Brown - I Feel Good";
+      toggle = !toggle;
+    }, 1000);
+  };
+
+  const stopFlashTitle = () => {
+    if (titleIntervalRef.current) {
+      clearInterval(titleIntervalRef.current);
+      titleIntervalRef.current = null;
+      document.title = originalTitle.current;
+    }
+  };
 
   useEffect(() => {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    notifAudioRef.current = {
-      play: () => {
-        if (ctx.state === "suspended") ctx.resume();
-        const notes = [
-          { freq: 293.66, start: 0, dur: 0.12 },
-          { freq: 293.66, start: 0.13, dur: 0.08 },
-          { freq: 369.99, start: 0.22, dur: 0.1 },
-          { freq: 440.00, start: 0.33, dur: 0.12 },
-          { freq: 587.33, start: 0.46, dur: 0.25 },
-          { freq: 523.25, start: 0.72, dur: 0.08 },
-          { freq: 440.00, start: 0.81, dur: 0.08 },
-          { freq: 369.99, start: 0.90, dur: 0.15 },
-        ];
-        const now = ctx.currentTime;
-        notes.forEach(({ freq, start, dur }) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "square";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.15, now + start);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + start);
-          osc.stop(now + start + dur + 0.01);
-        });
-      }
+    const handler = () => { getAudioCtx(); stopFlashTitle(); };
+    window.addEventListener("click", handler, { once: false });
+    window.addEventListener("focus", stopFlashTitle);
+    return () => {
+      window.removeEventListener("click", handler);
+      window.removeEventListener("focus", stopFlashTitle);
     };
   }, []);
 
@@ -136,7 +170,8 @@ export default function AdminPanel() {
         const msgs = data.messages || [];
         const userMsgs = msgs.filter((m: ChatMessage) => m.from === "user");
         if (userMsgs.length > prevMsgCountRef.current && prevMsgCountRef.current > 0) {
-          try { notifAudioRef.current?.play(); } catch {}
+          playNotifSound();
+          flashTitle();
         }
         prevMsgCountRef.current = userMsgs.length;
         setMessages(msgs);

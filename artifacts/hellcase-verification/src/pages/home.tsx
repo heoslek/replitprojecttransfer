@@ -189,20 +189,35 @@ export default function Home() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const notifAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const getAudioCtx = () => {
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    if (audioCtxRef.current.state === "suspended") audioCtxRef.current.resume();
+    return audioCtxRef.current;
+  };
+
+  const playNotifSound = () => {
+    try {
+      const ctx = getAudioCtx();
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        d[i] = Math.sin(2 * Math.PI * 880 * i / ctx.sampleRate) * Math.exp(-i / (ctx.sampleRate * 0.05));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start();
+    } catch {}
+  };
 
   useEffect(() => {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const createBeep = () => {
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) {
-        data[i] = Math.sin(2 * Math.PI * 880 * i / ctx.sampleRate) * Math.exp(-i / (ctx.sampleRate * 0.05));
-      }
-      return buf;
-    };
-    const buf = createBeep();
-    notifAudioRef.current = { play: () => { const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); } } as any;
+    const handler = () => getAudioCtx();
+    window.addEventListener("click", handler, { once: true });
+    return () => window.removeEventListener("click", handler);
   }, []);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -317,7 +332,7 @@ export default function Home() {
                 type: m.type || "text", fileUrl: m.fileUrl, fileName: m.fileName, fileSize: m.fileSize,
               })),
             ]);
-            try { (notifAudioRef.current as any)?.play(); } catch {}
+            playNotifSound();
             if (chatOpenRef.current) {
               scrollChatToBottom();
             } else {
