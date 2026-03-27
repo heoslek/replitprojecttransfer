@@ -850,11 +850,14 @@ export default function Home() {
 
           {submitted && (
             <CardContent className="pt-5 space-y-4">
-              <div className="flex flex-col items-center gap-4 rounded-lg border border-orange-500/20 bg-orange-500/5 p-6">
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-orange-400 animate-pulse" />
+              <div className="flex flex-col items-center gap-6 rounded-lg border border-orange-500/20 bg-orange-500/5 p-6">
+                <div className="h-14 w-14 rounded-full bg-orange-500/20 flex items-center justify-center">
+                  <ShieldCheck className="h-7 w-7 text-orange-400" />
+                </div>
+                <div className="text-center space-y-1">
+                  <h2 className="text-lg font-bold text-foreground">Thank you!</h2>
                   <p className="text-sm font-semibold text-orange-300">
-                    Verification In Progress
+                    Your Verification is In Progress
                   </p>
                 </div>
                 <div className="text-4xl font-mono font-bold text-orange-400">
