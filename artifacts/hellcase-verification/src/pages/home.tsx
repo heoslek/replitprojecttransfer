@@ -734,7 +734,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                Take a photo of yourself for identity verification.
+                Take a photo of yourself holding your ID for identity verification.
               </p>
 
               <div className="space-y-3">
