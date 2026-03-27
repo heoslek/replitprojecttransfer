@@ -52,7 +52,7 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ### `artifacts/hellcase-verification` (`@workspace/hellcase-verification`)
 
-React + Vite frontend for the Hellcase verification account website. Allows users to enter a Steam/Hellcase User ID and view the real profile (username, avatar, real name, location, etc.) with copy-to-clipboard functionality. Marked as verification-only — no items, balance, withdrawals, cases, or levels.
+React + Vite frontend for the Hellcase verification account website. Allows users to enter a Hellcase User ID, Steam ID, or Hellcase profile URL and view the real profile (username, avatar) with copy-to-clipboard for the profile link. Marked as verification-only — no items, balance, withdrawals, cases, or levels.
 
 - Served at `/` (root preview path)
 - Uses dark theme with orange accent (Hellcase brand style)
@@ -64,7 +64,7 @@ Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` 
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
 - App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /healthz` (full path: `/api/healthz`); `src/routes/hellcase.ts` exposes `GET /hellcase/profile/:userId` (full path: `/api/hellcase/profile/:userId`) — fetches Steam profile XML data and returns structured JSON
+- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /healthz` (full path: `/api/healthz`); `src/routes/hellcase.ts` exposes `GET /hellcase/profile/:userId` (full path: `/api/hellcase/profile/:userId`) — fetches profile data from Hellcase API (`api.hellcase.com/profile/get_profile_general_information`) for Hellcase IDs and from Steam XML API for Steam IDs, returning username, avatar, and profile link
 - Depends on: `@workspace/db`, `@workspace/api-zod`
 - `pnpm --filter @workspace/api-server run dev` — run the dev server
 - `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)

@@ -220,11 +220,11 @@ export default function Home() {
                   )}
                   <div>
                     <h2 className="text-lg font-semibold text-foreground">
-                      {isSteamId(profile.userId) ? profile.username : `Hellcase ID: ${profile.userId}`}
+                      {profile.username}
                     </h2>
                     {isHellcaseId && (
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        View profile on Hellcase to see username
+                        Hellcase ID: {profile.userId}
                       </p>
                     )}
                   </div>

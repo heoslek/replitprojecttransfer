@@ -22,6 +22,30 @@ function parseInput(input: string): { type: "hellcase" | "steam"; id: string } |
   return null;
 }
 
+async function fetchHellcaseProfile(userId: string) {
+  const url = `https://api.hellcase.com/profile/get_profile_general_information/${userId}?game=csgo`;
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept": "application/json, text/plain, */*",
+      "X-Requested-With": "XMLHttpRequest",
+      "Origin": "https://hellcase.com",
+      "Referer": `https://hellcase.com/profile/${userId}`,
+    },
+  });
+
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  if (data.status !== "success" || !data.info?.profile) return null;
+
+  const profile = data.info.profile;
+  return {
+    nickname: profile.nickname || "",
+    avatar: profile.avatar || "",
+  };
+}
+
 async function fetchSteamProfile(steamId: string) {
   const profileUrl = `https://steamcommunity.com/profiles/${steamId}/?xml=1`;
   const res = await fetch(profileUrl, {
@@ -45,10 +69,6 @@ async function fetchSteamProfile(steamId: string) {
     steamID64,
     username: extract("steamID") || "Unknown",
     avatar: extract("avatarFull") || extract("avatarMedium") || "",
-    realName: extract("realname") || "",
-    memberSince: extract("memberSince") || "",
-    onlineState: extract("onlineState") || "",
-    location: extract("location") || "",
   };
 }
 
@@ -80,11 +100,6 @@ router.get("/hellcase/profile/:userId", async (req, res) => {
         username: steamData.username,
         avatar: steamData.avatar || undefined,
         profileLink: `https://hellcase.com/profile/${steamData.steamID64}`,
-        steamProfileLink: `https://steamcommunity.com/profiles/${steamData.steamID64}`,
-        accountCreated: steamData.memberSince || undefined,
-        lastOnline: steamData.onlineState || undefined,
-        realName: steamData.realName || undefined,
-        country: steamData.location || undefined,
         found: true,
       });
 
@@ -92,9 +107,12 @@ router.get("/hellcase/profile/:userId", async (req, res) => {
       return;
     }
 
+    const hellcaseData = await fetchHellcaseProfile(parsed.id);
+
     const profileData = GetHellcaseProfileResponse.parse({
       userId: parsed.id,
-      username: `Hellcase User #${parsed.id}`,
+      username: hellcaseData?.nickname || `Hellcase User #${parsed.id}`,
+      avatar: hellcaseData?.avatar || undefined,
       profileLink: `https://hellcase.com/profile/${parsed.id}`,
       found: true,
     });
