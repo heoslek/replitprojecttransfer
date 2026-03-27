@@ -617,7 +617,7 @@ export default function Home() {
               </p>
 
               <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Purchase From</label>
+                <label className="text-xs text-muted-foreground">Purchase Online From</label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { name: "G2A", url: "https://www.g2a.com" },
