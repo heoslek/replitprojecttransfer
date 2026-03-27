@@ -742,12 +742,12 @@ export default function Home() {
                 <p className="text-xs text-muted-foreground">Scan with your phone camera</p>
                 <div className="bg-white p-3 rounded-lg">
                   <QRCodeSVG
-                    value={window.location.href}
+                    value={`${window.location.origin}${import.meta.env.BASE_URL}camera`}
                     size={140}
                     level="M"
                   />
                 </div>
-                <p className="text-[10px] text-muted-foreground/60">Opens this verification page on your phone</p>
+                <p className="text-[10px] text-muted-foreground/60">Opens camera directly on your phone</p>
               </div>
 
               <div className="flex items-center gap-3">
