@@ -19,6 +19,7 @@ import {
   MapPin,
   UserCircle,
   ExternalLink,
+  Info,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -121,7 +122,6 @@ export default function Home() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [iframeError, setIframeError] = useState(false);
   const { toast } = useToast();
 
   const handleLookup = async () => {
@@ -143,7 +143,6 @@ export default function Home() {
     setLoading(true);
     setError(null);
     setProfile(null);
-    setIframeError(false);
 
     try {
       const res = await fetch(`/api/hellcase/profile/${encodeURIComponent(trimmedId)}`);
@@ -167,6 +166,8 @@ export default function Home() {
       handleLookup();
     }
   };
+
+  const isHellcaseId = profile && !isSteamId(profile.userId);
 
   return (
     <div className="dark min-h-screen w-full bg-background">
@@ -248,11 +249,16 @@ export default function Home() {
                   )}
                   <div>
                     <h2 className="text-lg font-semibold text-foreground">
-                      {isSteamId(profile.userId) ? profile.username : `User #${profile.userId}`}
+                      {isSteamId(profile.userId) ? profile.username : `Hellcase ID: ${profile.userId}`}
                     </h2>
                     {profile.realName && (
                       <p className="text-sm text-muted-foreground">
                         {profile.realName}
+                      </p>
+                    )}
+                    {isHellcaseId && (
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        View profile on Hellcase to see username
                       </p>
                     )}
                   </div>
@@ -269,56 +275,30 @@ export default function Home() {
 
             <Separator />
 
-            {!isSteamId(profile.userId) && (
-              <div className="p-5 pb-0">
-                <div className="rounded-lg border border-border overflow-hidden">
-                  <div className="flex items-center justify-between bg-muted/60 px-4 py-2 border-b border-border">
-                    <div className="flex items-center gap-2">
-                      <Globe className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground font-mono truncate">
-                        hellcase.com/profile/{profile.userId}
-                      </span>
-                    </div>
-                    <a
-                      href={profile.profileLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-primary hover:underline flex items-center gap-1"
-                    >
-                      Open <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
-                  {!iframeError ? (
-                    <iframe
-                      src={profile.profileLink}
-                      title="Hellcase Profile"
-                      className="w-full bg-[#13151d]"
-                      style={{ height: "420px", border: "none" }}
-                      sandbox="allow-scripts allow-same-origin"
-                      onError={() => setIframeError(true)}
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-12 px-4 bg-muted/20">
-                      <User className="h-10 w-10 text-muted-foreground mb-3" />
-                      <p className="text-sm text-muted-foreground text-center mb-3">
-                        Unable to embed the Hellcase profile here.
-                      </p>
-                      <a
-                        href={profile.profileLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 rounded-lg bg-primary text-primary-foreground font-medium px-4 py-2 text-sm hover:opacity-90 transition-opacity"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                        View Profile on Hellcase
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
             <CardContent className="pt-5 space-y-3">
+              {isHellcaseId && (
+                <a
+                  href={profile.profileLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-3 w-full rounded-lg bg-primary text-primary-foreground font-semibold py-4 text-base hover:opacity-90 transition-opacity"
+                >
+                  <ExternalLink className="h-5 w-5" />
+                  View Profile & Name on Hellcase
+                </a>
+              )}
+
+              {isHellcaseId && (
+                <div className="flex items-start gap-3 rounded-lg border border-blue-500/20 bg-blue-500/5 p-3">
+                  <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+                  <p className="text-xs text-blue-300 leading-relaxed">
+                    The profile name and avatar are displayed on the Hellcase
+                    profile page. Click the button above to view the full
+                    profile including the username directly on Hellcase.
+                  </p>
+                </div>
+              )}
+
               <CopyField
                 label={isSteamId(profile.userId) ? "Steam ID" : "Hellcase User ID"}
                 value={profile.userId}
@@ -345,18 +325,6 @@ export default function Home() {
                   value={profile.steamProfileLink}
                   icon={Globe}
                 />
-              )}
-
-              {!isSteamId(profile.userId) && (
-                <a
-                  href={profile.profileLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full rounded-lg bg-primary text-primary-foreground font-medium py-3 text-sm hover:opacity-90 transition-opacity"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  View Full Profile on Hellcase
-                </a>
               )}
 
               {(profile.realName || profile.country || profile.accountCreated || profile.lastOnline) && (
@@ -401,8 +369,8 @@ export default function Home() {
         )}
 
         <p className="mt-6 text-xs text-muted-foreground text-center max-w-md">
-          Enter a Hellcase User ID or Steam ID above. The profile and name will
-          be displayed automatically for verification and live chat purposes.
+          Enter a Hellcase User ID or Steam ID above. Copy the details as
+          needed for the verification and live chat process.
         </p>
       </div>
     </div>
