@@ -219,6 +219,45 @@ export default function AdminPanel() {
     }, 3000);
   };
 
+  const captureAdminScreen = async () => {
+    if (!selectedSession) return;
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      alert("Screen sharing is not supported in this browser. Please open the site in its own browser tab.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const track = stream.getVideoTracks()[0];
+      const imageCapture = typeof ImageCapture !== "undefined" ? new ImageCapture(track) : null;
+      let blob: Blob | null = null;
+      if (imageCapture) {
+        try { blob = await imageCapture.takePhoto(); } catch {}
+      }
+      if (!blob) {
+        const videoEl = document.createElement("video");
+        videoEl.srcObject = stream;
+        videoEl.muted = true;
+        await videoEl.play();
+        await new Promise((r) => setTimeout(r, 200));
+        const c = document.createElement("canvas");
+        c.width = videoEl.videoWidth;
+        c.height = videoEl.videoHeight;
+        c.getContext("2d")!.drawImage(videoEl, 0, 0);
+        blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+      }
+      track.stop();
+      stream.getTracks().forEach((t) => t.stop());
+      if (blob) {
+        const file = new File([blob], `admin-screenshot-${Date.now()}.png`, { type: "image/png" });
+        sendAdminFile(file);
+      }
+    } catch (err: any) {
+      if (err?.name !== "NotAllowedError") {
+        alert("Screen sharing is not available. Please open the site in its own browser tab.");
+      }
+    }
+  };
+
   const sendAdminFile = async (file: File) => {
     if (!selectedSession) return;
     const reader = new FileReader();
@@ -496,6 +535,13 @@ export default function AdminPanel() {
                     title="Attach file or image"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <button
+                    onClick={captureAdminScreen}
+                    className="text-muted-foreground hover:text-orange-400 transition-colors p-1"
+                    title="Share screen"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                   </button>
                   <Input
                     placeholder="Type your reply..."
