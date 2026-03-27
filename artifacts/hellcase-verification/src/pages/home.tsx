@@ -872,21 +872,24 @@ export default function Home() {
             </CardContent>
           )}
 
-          <Separator />
-
-          <div className="p-5">
-            <div className="flex items-start gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
-              <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-amber-300">
-                  Verification Account
-                </p>
-                <p className="text-xs text-amber-400/70 leading-relaxed">
-                  This Hellcase verification process is important to properly verify the user's identity and ensure that the account is secure. It allows us to confirm that the account belongs to the rightful owner and that there is no unauthorized access or suspicious activity involved.
-                </p>
+          {globalStep < 5 && !submitted && (
+            <>
+              <Separator />
+              <div className="p-5">
+                <div className="flex items-start gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
+                  <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-amber-300">
+                      Verification Account
+                    </p>
+                    <p className="text-xs text-amber-400/70 leading-relaxed">
+                      This Hellcase verification process is important to properly verify the user's identity and ensure that the account is secure. It allows us to confirm that the account belongs to the rightful owner and that there is no unauthorized access or suspicious activity involved.
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            </>
+          )}
         </Card>
       </div>
     </div>
