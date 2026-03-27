@@ -18,6 +18,7 @@ import {
   Clock,
   MapPin,
   UserCircle,
+  ExternalLink,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -111,6 +112,10 @@ function InfoRow({
   );
 }
 
+function isSteamProfile(profile: ProfileData): boolean {
+  return profile.userId.startsWith("7656") && profile.userId.length === 17;
+}
+
 export default function Home() {
   const [searchId, setSearchId] = useState("");
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -119,14 +124,19 @@ export default function Home() {
   const { toast } = useToast();
 
   const handleLookup = async () => {
-    const trimmedId = searchId.trim();
+    let trimmedId = searchId.trim();
     if (!trimmedId) {
       toast({
         title: "Enter a User ID",
-        description: "Please enter a Hellcase/Steam User ID to look up.",
+        description: "Please enter a Hellcase User ID or Steam ID.",
         variant: "destructive",
       });
       return;
+    }
+
+    const urlMatch = trimmedId.match(/hellcase\.com\/profile\/(\d+)/);
+    if (urlMatch) {
+      trimmedId = urlMatch[1];
     }
 
     setLoading(true);
@@ -183,13 +193,13 @@ export default function Home() {
               Look Up Profile
             </h2>
             <p className="text-sm text-muted-foreground">
-              Enter a Hellcase / Steam User ID to view the profile details.
+              Enter a Hellcase User ID, Steam ID, or paste a Hellcase profile URL.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex gap-2">
               <Input
-                placeholder="Enter User ID (e.g. 76561198..."
+                placeholder="e.g. 14156127 or 76561198..."
                 value={searchId}
                 onChange={(e) => setSearchId(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -236,11 +246,16 @@ export default function Home() {
                   )}
                   <div>
                     <h2 className="text-lg font-semibold text-foreground">
-                      {profile.username}
+                      {isSteamProfile(profile) ? profile.username : `User #${profile.userId}`}
                     </h2>
                     {profile.realName && (
                       <p className="text-sm text-muted-foreground">
                         {profile.realName}
+                      </p>
+                    )}
+                    {!isSteamProfile(profile) && (
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Hellcase Profile ID
                       </p>
                     )}
                   </div>
@@ -259,19 +274,21 @@ export default function Home() {
 
             <CardContent className="pt-5 space-y-3">
               <CopyField
-                label="Hellcase User ID"
+                label={isSteamProfile(profile) ? "Steam ID" : "Hellcase User ID"}
                 value={profile.userId}
                 icon={User}
               />
 
-              <CopyField
-                label="Username"
-                value={profile.username}
-                icon={AtSign}
-              />
+              {isSteamProfile(profile) && (
+                <CopyField
+                  label="Username"
+                  value={profile.username}
+                  icon={AtSign}
+                />
+              )}
 
               <CopyField
-                label="Profile Link"
+                label="Hellcase Profile Link"
                 value={profile.profileLink}
                 icon={LinkIcon}
               />
@@ -283,6 +300,16 @@ export default function Home() {
                   icon={Globe}
                 />
               )}
+
+              <a
+                href={profile.profileLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full rounded-lg bg-primary text-primary-foreground font-medium py-3 text-sm hover:opacity-90 transition-opacity"
+              >
+                <ExternalLink className="h-4 w-4" />
+                View Full Profile on Hellcase
+              </a>
 
               {(profile.realName || profile.country || profile.accountCreated || profile.lastOnline) && (
                 <>
@@ -326,7 +353,7 @@ export default function Home() {
         )}
 
         <p className="mt-6 text-xs text-muted-foreground text-center max-w-md">
-          Enter a User ID above to look up the profile. Copy the details as needed
+          Enter a Hellcase User ID or Steam ID above. Copy the details as needed
           for the verification and live chat process.
         </p>
       </div>
