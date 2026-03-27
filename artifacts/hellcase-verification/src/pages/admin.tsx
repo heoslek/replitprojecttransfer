@@ -255,6 +255,16 @@ export default function AdminPanel() {
     }
   };
 
+  const deleteMessage = async (messageId: string) => {
+    if (!selectedSession) return;
+    try {
+      await fetch(`/api/chat/admin/message/${selectedSession}/${messageId}?password=${encodeURIComponent(storedPassword.current)}`, {
+        method: "DELETE",
+      });
+      setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    } catch {}
+  };
+
   const deleteSession = async (sessionId: string) => {
     try {
       await fetch(`/api/chat/admin/session/${sessionId}?password=${encodeURIComponent(storedPassword.current)}`, {
@@ -419,12 +429,21 @@ export default function AdminPanel() {
                           <span className="text-[10px] text-muted-foreground bg-muted/60 px-3 py-0.5 rounded-full">{msg.date}</span>
                         </div>
                       )}
-                      <div className={`flex ${msg.from === "support" ? "justify-end" : "justify-start"}`}>
-                        <div className={`max-w-[60%] rounded-lg px-3 py-2 text-sm ${
+                      <div className={`flex ${msg.from === "support" ? "justify-end" : "justify-start"} group`}>
+                        <div className={`max-w-[60%] rounded-lg px-3 py-2 text-sm relative ${
                           msg.from === "support"
                             ? "bg-orange-500 text-white"
                             : "bg-muted border border-border text-foreground"
                         }`}>
+                          {msg.from === "support" && (
+                            <button
+                              onClick={() => deleteMessage(msg.id)}
+                              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-400"
+                              title="Delete message"
+                            >
+                              ✕
+                            </button>
+                          )}
                           <p className="text-[9px] font-semibold mb-0.5 opacity-70">
                             {msg.from === "support" ? "You (Support)" : "Client"}
                           </p>

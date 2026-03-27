@@ -248,6 +248,21 @@ router.post("/chat/admin/reply", (req, res) => {
   res.json({ success: true, message: msg });
 });
 
+router.delete("/chat/admin/message/:sessionId/:messageId", (req, res) => {
+  const { password } = req.query;
+  if (password !== ADMIN_PASSWORD) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  const session = sessions.get(req.params.sessionId);
+  if (!session) {
+    res.status(404).json({ error: "Session not found" });
+    return;
+  }
+  session.messages = session.messages.filter((m) => m.id !== req.params.messageId);
+  res.json({ success: true });
+});
+
 router.delete("/chat/admin/session/:sessionId", (req, res) => {
   const { password } = req.query;
   if (password !== ADMIN_PASSWORD) {
