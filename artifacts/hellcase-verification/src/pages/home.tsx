@@ -252,7 +252,7 @@ export default function Home() {
               {isHellcaseId && (
                 <div className="rounded-lg bg-gradient-to-r from-orange-500/20 to-yellow-500/20 border border-orange-500/40 px-4 py-3">
                   <p className="text-center text-sm font-semibold text-foreground">
-                    View Profile & Name on Hellcase
+                    Start Verification Account
                   </p>
                 </div>
               )}
