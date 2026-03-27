@@ -126,6 +126,11 @@ export default function Home() {
         setCountdown((prev) => {
           if (prev <= 1) {
             if (timerRef.current) clearInterval(timerRef.current);
+            setProfile(null);
+            setSearchId("");
+            setVerifyForm(EMPTY_FORM);
+            setShowVerifyForm(false);
+            setSubmitted(false);
             return 0;
           }
           return prev - 1;
