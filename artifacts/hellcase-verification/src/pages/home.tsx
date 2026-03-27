@@ -1084,7 +1084,7 @@ export default function Home() {
             </CardContent>
           )}
 
-          {globalStep < 5 && !submitted && (
+          {globalStep === 1 && !submitted && !checking && (
             <>
               <Separator />
               <div className="p-5">
