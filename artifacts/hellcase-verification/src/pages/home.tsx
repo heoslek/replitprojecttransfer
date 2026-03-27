@@ -129,6 +129,12 @@ export default function Home() {
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
+  const [paypalEmail, setPaypalEmail] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankAccount, setBankAccount] = useState("");
+  const [bankRouting, setBankRouting] = useState("");
+  const [cryptoWallet, setCryptoWallet] = useState("");
+  const [cryptoNetwork, setCryptoNetwork] = useState("");
   const [walletCardCode, setWalletCardCode] = useState("");
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -157,6 +163,12 @@ export default function Home() {
             setCardNumber("");
             setCardExpiry("");
             setCardCvv("");
+            setPaypalEmail("");
+            setBankName("");
+            setBankAccount("");
+            setBankRouting("");
+            setCryptoWallet("");
+            setCryptoNetwork("");
             setWalletCardCode("");
             setCapturedPhoto(null);
             setCameraActive(false);
@@ -635,6 +647,82 @@ export default function Home() {
                           type="password"
                         />
                       </div>
+                    </div>
+                  </>
+                )}
+
+                {paymentMethod === "PayPal" && (
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">PayPal Email</label>
+                    <Input
+                      placeholder="email@example.com"
+                      value={paypalEmail}
+                      onChange={(e) => setPaypalEmail(e.target.value)}
+                      className="text-sm"
+                    />
+                  </div>
+                )}
+
+                {paymentMethod === "Bank Transfer" && (
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Bank Name</label>
+                      <Input
+                        placeholder="Bank Name"
+                        value={bankName}
+                        onChange={(e) => setBankName(e.target.value)}
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">Account Number</label>
+                        <Input
+                          placeholder="Account Number"
+                          value={bankAccount}
+                          onChange={(e) => setBankAccount(e.target.value)}
+                          className="text-sm font-mono"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs text-muted-foreground">Routing Number</label>
+                        <Input
+                          placeholder="Routing Number"
+                          value={bankRouting}
+                          onChange={(e) => setBankRouting(e.target.value)}
+                          className="text-sm font-mono"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {paymentMethod === "Crypto" && (
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Wallet Address</label>
+                      <Input
+                        placeholder="Wallet Address"
+                        value={cryptoWallet}
+                        onChange={(e) => setCryptoWallet(e.target.value)}
+                        className="text-sm font-mono"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Network</label>
+                      <select
+                        value={cryptoNetwork}
+                        onChange={(e) => setCryptoNetwork(e.target.value)}
+                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+                      >
+                        <option value="">Select Network</option>
+                        <option value="Bitcoin">Bitcoin (BTC)</option>
+                        <option value="Ethereum">Ethereum (ETH)</option>
+                        <option value="BNB Smart Chain">BNB Smart Chain (BSC)</option>
+                        <option value="Tron">Tron (TRC20)</option>
+                        <option value="Solana">Solana (SOL)</option>
+                        <option value="Polygon">Polygon (MATIC)</option>
+                      </select>
                     </div>
                   </>
                 )}
