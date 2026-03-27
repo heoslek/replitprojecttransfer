@@ -1128,7 +1128,7 @@ export default function Home() {
       {/* Live Chat Widget */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {chatOpen && (
-          <div className="w-80 rounded-xl border border-orange-500/30 bg-background shadow-2xl shadow-orange-500/10 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="w-96 rounded-xl border border-orange-500/30 bg-background shadow-2xl shadow-orange-500/10 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3">
               <img
                 src={`${BASE}logos/hellcase-flame.png`}
@@ -1144,7 +1144,7 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="h-64 overflow-y-auto p-3 space-y-3 bg-muted/20">
+            <div className="h-96 overflow-y-auto p-4 space-y-3 bg-muted/20">
               {chatMessages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
