@@ -101,7 +101,7 @@ const PAYMENT_METHODS = [
   { name: "Apple Pay", logo: "https://cdn-icons-png.flaticon.com/512/5977/5977576.png" },
   { name: "Google Pay", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124998.png" },
   { name: "Samsung Pay", logo: `${BASE}logos/samsung-pay.svg` },
-  { name: "Venmo", logo: "https://cdn-icons-png.flaticon.com/512/6124/6124997.png" },
+  { name: "Venmo", logo: `${BASE}logos/venmo.svg` },
   { name: "Cash App", logo: "https://img.icons8.com/color/96/cash-app.png" },
   { name: "Zelle", logo: "https://img.icons8.com/color/96/zelle.png" },
   { name: "Skrill", logo: `${BASE}logos/skrill.svg` },
