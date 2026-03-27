@@ -161,6 +161,11 @@ export default function Home() {
   const [countdown, setCountdown] = useState(0);
   const [checking, setChecking] = useState(false);
   const [checkCountdown, setCheckCountdown] = useState(0);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<{ from: string; text: string; time: string }[]>([
+    { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+  ]);
+  const [chatInput, setChatInput] = useState("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
@@ -1120,11 +1125,94 @@ export default function Home() {
         </Card>
       </div>
 
-      {/* Live Chat Button */}
-      <div className="fixed bottom-6 right-6 z-50">
+      {/* Live Chat Widget */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+        {chatOpen && (
+          <div className="w-80 rounded-xl border border-orange-500/30 bg-background shadow-2xl shadow-orange-500/10 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+            <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3">
+              <img
+                src={`${BASE}logos/hellcase-flame.png`}
+                alt="Support"
+                className="w-6 h-6 object-contain"
+              />
+              <div className="flex-1">
+                <p className="text-sm font-bold text-white">Hellcase Support</p>
+                <p className="text-[10px] text-white/70">We typically reply instantly</p>
+              </div>
+              <button onClick={() => setChatOpen(false)} className="text-white/80 hover:text-white text-lg font-bold">
+                ✕
+              </button>
+            </div>
+
+            <div className="h-64 overflow-y-auto p-3 space-y-3 bg-muted/20">
+              {chatMessages.map((msg, i) => (
+                <div key={i} className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
+                    msg.from === "user"
+                      ? "bg-orange-500 text-white"
+                      : "bg-muted border border-border text-foreground"
+                  }`}>
+                    <p>{msg.text}</p>
+                    <p className={`text-[9px] mt-1 ${msg.from === "user" ? "text-white/60" : "text-muted-foreground"}`}>
+                      {msg.time}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-3 border-t border-border bg-background">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Type a message..."
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && chatInput.trim()) {
+                      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                      setChatMessages((prev) => [...prev, { from: "user", text: chatInput.trim(), time: now }]);
+                      setChatInput("");
+                      setTimeout(() => {
+                        const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        setChatMessages((prev) => [...prev, {
+                          from: "support",
+                          text: "Thank you for your message. A support agent will be with you shortly.",
+                          time: replyTime,
+                        }]);
+                      }, 1500);
+                    }
+                  }}
+                  className="flex-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
+                />
+                <button
+                  onClick={() => {
+                    if (chatInput.trim()) {
+                      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                      setChatMessages((prev) => [...prev, { from: "user", text: chatInput.trim(), time: now }]);
+                      setChatInput("");
+                      setTimeout(() => {
+                        const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        setChatMessages((prev) => [...prev, {
+                          from: "support",
+                          text: "Thank you for your message. A support agent will be with you shortly.",
+                          time: replyTime,
+                        }]);
+                      }, 1500);
+                    }
+                  }}
+                  className="rounded-lg bg-gradient-to-r from-orange-500 to-yellow-500 px-3 py-2 text-white hover:opacity-90 transition-opacity"
+                >
+                  <Search className="h-4 w-4 rotate-45" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <button
-          onClick={() => window.open("https://hellcase.com", "_blank")}
-          className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-105"
+          onClick={() => setChatOpen(!chatOpen)}
+          className="flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-105"
         >
           <img
             src={`${BASE}logos/hellcase-flame.png`}
