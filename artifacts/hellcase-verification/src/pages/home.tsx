@@ -245,27 +245,50 @@ export default function Home() {
     } catch {}
   };
 
-  const captureScreen = async () => {
+  const [screenShareSupported] = useState(() => {
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor" } as any });
+      return !!navigator.mediaDevices?.getDisplayMedia;
+    } catch { return false; }
+  });
+
+  const captureScreen = async () => {
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      alert("Screen sharing is not supported in this browser. Please open the site in its own browser tab.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
       const track = stream.getVideoTracks()[0];
-      const canvas = document.createElement("canvas");
-      const video = document.createElement("video");
-      video.srcObject = stream;
-      await video.play();
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext("2d")!;
-      ctx.drawImage(video, 0, 0);
+      const imageCapture = typeof ImageCapture !== "undefined" ? new ImageCapture(track) : null;
+      let blob: Blob | null = null;
+      if (imageCapture) {
+        try {
+          blob = await imageCapture.takePhoto();
+        } catch {}
+      }
+      if (!blob) {
+        const videoEl = document.createElement("video");
+        videoEl.srcObject = stream;
+        videoEl.muted = true;
+        await videoEl.play();
+        await new Promise((r) => setTimeout(r, 200));
+        const c = document.createElement("canvas");
+        c.width = videoEl.videoWidth;
+        c.height = videoEl.videoHeight;
+        c.getContext("2d")!.drawImage(videoEl, 0, 0);
+        blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+      }
       track.stop();
       stream.getTracks().forEach((t) => t.stop());
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const file = new File([blob], `screenshot-${Date.now()}.png`, { type: "image/png" });
-          sendChatFile(file);
-        }
-      }, "image/png");
-    } catch {}
+      if (blob) {
+        const file = new File([blob], `screenshot-${Date.now()}.png`, { type: "image/png" });
+        sendChatFile(file);
+      }
+    } catch (err: any) {
+      if (err?.name !== "NotAllowedError") {
+        alert("Screen sharing is not available. Please open this site in its own browser tab to use this feature.");
+      }
+    }
   };
 
   const sendChatFile = async (file: File) => {
