@@ -168,7 +168,7 @@ export default function Home() {
                 Look Up Profile
               </h2>
               <p className="text-sm text-muted-foreground">
-                Enter a Hellcase User ID, Steam ID, or paste a Hellcase profile URL.
+                Enter a Hellcase User ID.
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
