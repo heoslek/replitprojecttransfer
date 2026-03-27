@@ -20,6 +20,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { QRCodeSVG } from "qrcode.react";
 
+function Linkify({ text, className }: { text: string; className?: string }) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return (
+    <span>
+      {parts.map((part, i) =>
+        urlRegex.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer" className={`underline break-all ${className || ""}`}>{part}</a>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </span>
+  );
+}
+
 interface ProfileData {
   userId: string;
   username: string;
@@ -162,12 +178,17 @@ export default function Home() {
   const [checking, setChecking] = useState(false);
   const [checkCountdown, setCheckCountdown] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ from: string; text: string; time: string }[]>([
-    { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+  const [chatMessages, setChatMessages] = useState<{ from: string; text: string; time: string; date?: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }[]>([
+    { from: "support", text: "Welcome to Hellcase Support! How can we help you today?", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) },
   ]);
   const [chatInput, setChatInput] = useState("");
+  const [supportTyping, setSupportTyping] = useState(false);
+  const [chatNotif, setChatNotif] = useState(0);
   const chatSessionId = useRef(`sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const lastPollTs = useRef(0);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
@@ -176,10 +197,15 @@ export default function Home() {
     setVerifyForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const scrollChatToBottom = () => {
+    setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+  };
+
   const sendChatMessage = async (text: string) => {
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setChatMessages((prev) => [...prev, { from: "user", text, time: now }]);
+    const now = new Date();
+    setChatMessages((prev) => [...prev, { from: "user", text, time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), date: now.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }), type: "text" }]);
     setChatInput("");
+    scrollChatToBottom();
     try {
       await fetch("/api/chat/message", {
         method: "POST",
@@ -189,31 +215,106 @@ export default function Home() {
     } catch {}
   };
 
+  const sendChatFile = async (file: File) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      const isImage = file.type.startsWith("image/");
+      const now = new Date();
+      const localMsg = {
+        from: "user",
+        text: isImage ? "Sent an image" : `Sent a file: ${file.name}`,
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        date: now.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }),
+        type: isImage ? "image" : "file",
+        fileUrl: base64,
+        fileName: file.name,
+        fileSize: file.size,
+      };
+      setChatMessages((prev) => [...prev, localMsg]);
+      scrollChatToBottom();
+      try {
+        const res = await fetch("/api/chat/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: chatSessionId.current,
+            from: "user",
+            fileName: file.name,
+            fileData: base64,
+            fileType: file.type,
+          }),
+        });
+        const data = await res.json();
+        if (data.message?.fileUrl) {
+          setChatMessages((prev) => prev.map((m) => m === localMsg ? { ...m, fileUrl: data.message.fileUrl } : m));
+        }
+      } catch {}
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleChatPaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        e.preventDefault();
+        const file = items[i].getAsFile();
+        if (file) sendChatFile(file);
+        return;
+      }
+    }
+  };
+
+  const handleTypingIndicator = () => {
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    fetch("/api/chat/typing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: chatSessionId.current, from: "user", isTyping: true }),
+    }).catch(() => {});
+    typingTimeoutRef.current = setTimeout(() => {
+      fetch("/api/chat/typing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: chatSessionId.current, from: "user", isTyping: false }),
+      }).catch(() => {});
+    }, 3000);
+  };
+
+  const chatOpenRef = useRef(chatOpen);
+  useEffect(() => { chatOpenRef.current = chatOpen; }, [chatOpen]);
+
   useEffect(() => {
-    if (!chatOpen) return;
     const poll = async () => {
       try {
         const res = await fetch(`/api/chat/poll/${chatSessionId.current}?since=${lastPollTs.current}`);
         const data = await res.json();
+        if (data.typing !== undefined) setSupportTyping(data.typing.support);
         if (data.messages && data.messages.length > 0) {
           const supportMsgs = data.messages.filter((m: any) => m.from === "support");
           if (supportMsgs.length > 0) {
             setChatMessages((prev) => [
               ...prev,
-              ...supportMsgs.map((m: any) => ({ from: m.from, text: m.text, time: m.time })),
+              ...supportMsgs.map((m: any) => ({
+                from: m.from, text: m.text, time: m.time, date: m.date,
+                type: m.type || "text", fileUrl: m.fileUrl, fileName: m.fileName, fileSize: m.fileSize,
+              })),
             ]);
-            lastPollTs.current = Math.max(...data.messages.map((m: any) => m.timestamp));
-          } else {
-            if (data.messages.length > 0) {
-              lastPollTs.current = Math.max(...data.messages.map((m: any) => m.timestamp));
+            if (chatOpenRef.current) {
+              scrollChatToBottom();
+            } else {
+              setChatNotif((p) => p + supportMsgs.length);
             }
           }
+          lastPollTs.current = Math.max(...data.messages.map((m: any) => m.timestamp));
         }
       } catch {}
     };
-    const interval = setInterval(poll, 3000);
+    const interval = setInterval(poll, 2000);
     return () => clearInterval(interval);
-  }, [chatOpen]);
+  }, []);
 
   useEffect(() => {
     if (checking && checkCountdown > 0) {
@@ -1167,6 +1268,17 @@ export default function Home() {
       </div>
 
       {/* Live Chat Widget */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,.pdf,.doc,.docx,.txt,.zip"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) sendChatFile(file);
+          e.target.value = "";
+        }}
+      />
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {chatOpen && (
           <div className="w-96 rounded-xl border border-orange-500/30 bg-background shadow-2xl shadow-orange-500/10 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -1185,30 +1297,80 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="h-96 overflow-y-auto p-4 space-y-3 bg-muted/20">
-              {chatMessages.map((msg, i) => (
-                <div key={i} className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
-                    msg.from === "user"
-                      ? "bg-orange-500 text-white"
-                      : "bg-muted border border-border text-foreground"
-                  }`}>
-                    <p>{msg.text}</p>
-                    <p className={`text-[9px] mt-1 ${msg.from === "user" ? "text-white/60" : "text-muted-foreground"}`}>
-                      {msg.time}
-                    </p>
+            <div className="h-96 overflow-y-auto p-4 space-y-2 bg-muted/20">
+              {chatMessages.map((msg, i) => {
+                const showDate = i === 0 || msg.date !== chatMessages[i - 1]?.date;
+                return (
+                  <div key={i}>
+                    {showDate && msg.date && (
+                      <div className="flex justify-center my-2">
+                        <span className="text-[10px] text-muted-foreground bg-muted/60 px-3 py-0.5 rounded-full">{msg.date}</span>
+                      </div>
+                    )}
+                    <div className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
+                      <div className={`max-w-[75%] rounded-lg px-3 py-2 text-sm ${
+                        msg.from === "user"
+                          ? "bg-orange-500 text-white"
+                          : "bg-muted border border-border text-foreground"
+                      }`}>
+                        {msg.type === "image" && msg.fileUrl && (
+                          <a href={msg.fileUrl.startsWith("data:") ? msg.fileUrl : msg.fileUrl} target="_blank" rel="noopener noreferrer" download={msg.fileName}>
+                            <img src={msg.fileUrl} alt={msg.fileName || "Image"} className="max-w-full rounded mb-1 cursor-pointer hover:opacity-80" />
+                          </a>
+                        )}
+                        {msg.type === "file" && msg.fileUrl && (
+                          <a
+                            href={msg.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            download={msg.fileName}
+                            className={`flex items-center gap-2 mb-1 ${msg.from === "user" ? "text-white underline" : "text-orange-400 underline"}`}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span className="truncate text-xs">{msg.fileName} {msg.fileSize ? `(${(msg.fileSize / 1024).toFixed(1)}KB)` : ""}</span>
+                          </a>
+                        )}
+                        {msg.type !== "image" && <p><Linkify text={msg.text} className={msg.from === "user" ? "text-white" : "text-orange-400"} /></p>}
+                        <p className={`text-[9px] mt-1 ${msg.from === "user" ? "text-white/60" : "text-muted-foreground"}`}>
+                          {msg.time}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {supportTyping && (
+                <div className="flex justify-start">
+                  <div className="bg-muted border border-border rounded-lg px-3 py-2 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <span className="animate-bounce inline-block" style={{animationDelay: "0ms"}}>●</span>
+                      <span className="animate-bounce inline-block" style={{animationDelay: "150ms"}}>●</span>
+                      <span className="animate-bounce inline-block" style={{animationDelay: "300ms"}}>●</span>
+                    </span>
                   </div>
                 </div>
-              ))}
+              )}
+              <div ref={chatEndRef} />
             </div>
 
             <div className="p-3 border-t border-border bg-background">
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-muted-foreground hover:text-orange-400 transition-colors p-1"
+                  title="Attach file or image"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
                 <input
                   type="text"
                   placeholder="Type a message..."
                   value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
+                  onChange={(e) => {
+                    setChatInput(e.target.value);
+                    handleTypingIndicator();
+                  }}
+                  onPaste={handleChatPaste}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && chatInput.trim()) {
                       sendChatMessage(chatInput.trim());
@@ -1232,8 +1394,8 @@ export default function Home() {
         )}
 
         <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-105"
+          onClick={() => { setChatOpen(!chatOpen); setChatNotif(0); }}
+          className="relative flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 px-4 py-3 shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all hover:scale-105"
         >
           <img
             src={`${BASE}logos/hellcase-flame.png`}
@@ -1241,6 +1403,11 @@ export default function Home() {
             className="w-6 h-6 object-contain"
           />
           <span className="text-sm font-semibold text-white">Live Chat</span>
+          {chatNotif > 0 && (
+            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+              {chatNotif}
+            </span>
+          )}
         </button>
       </div>
     </div>

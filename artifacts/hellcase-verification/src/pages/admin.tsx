@@ -7,13 +7,34 @@ import { ShieldCheck, MessageCircle, Send, Lock } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL;
 
+function Linkify({ text, className }: { text: string; className?: string }) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  const parts = text.split(urlRegex);
+  return (
+    <span>
+      {parts.map((part, i) =>
+        urlRegex.test(part) ? (
+          <a key={i} href={part} target="_blank" rel="noopener noreferrer" className={`underline break-all ${className || ""}`}>{part}</a>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </span>
+  );
+}
+
 interface ChatMessage {
   id: string;
   sessionId: string;
   from: "user" | "support";
   text: string;
   time: string;
+  date?: string;
   timestamp: number;
+  type?: "text" | "image" | "file";
+  fileUrl?: string;
+  fileName?: string;
+  fileSize?: number;
 }
 
 interface SessionSummary {
@@ -23,6 +44,7 @@ interface SessionSummary {
   lastFrom: string;
   lastActivity: number;
   createdAt: number;
+  typing?: boolean;
 }
 
 export default function AdminPanel() {
@@ -35,6 +57,8 @@ export default function AdminPanel() {
   const [replyText, setReplyText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const storedPassword = useRef("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleLogin = async () => {
     try {
@@ -103,6 +127,67 @@ export default function AdminPanel() {
     } catch {}
   };
 
+  const handleAdminTyping = () => {
+    if (!selectedSession) return;
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    fetch("/api/chat/typing", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: selectedSession, from: "support", isTyping: true, password: storedPassword.current }),
+    }).catch(() => {});
+    typingTimeoutRef.current = setTimeout(() => {
+      fetch("/api/chat/typing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: selectedSession, from: "support", isTyping: false, password: storedPassword.current }),
+      }).catch(() => {});
+    }, 3000);
+  };
+
+  const sendAdminFile = async (file: File) => {
+    if (!selectedSession) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result as string;
+      try {
+        await fetch("/api/chat/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: selectedSession,
+            from: "support",
+            fileName: file.name,
+            fileData: base64,
+            fileType: file.type,
+            password: storedPassword.current,
+          }),
+        });
+      } catch {}
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAdminPaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        e.preventDefault();
+        const file = items[i].getAsFile();
+        if (file) sendAdminFile(file);
+        return;
+      }
+    }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return `${bytes}B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
+  };
+
+  const userIsTyping = sessions.find((s) => s.id === selectedSession)?.typing;
+
   if (!authenticated) {
     return (
       <div className="dark min-h-screen w-full bg-background flex items-center justify-center px-4">
@@ -143,6 +228,17 @@ export default function AdminPanel() {
 
   return (
     <div className="dark min-h-screen w-full bg-background">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,.pdf,.doc,.docx,.txt,.zip"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) sendAdminFile(file);
+          e.target.value = "";
+        }}
+      />
       <div className="flex h-screen">
         <div className="w-80 border-r border-border flex flex-col">
           <div className="p-4 border-b border-border">
@@ -185,8 +281,11 @@ export default function AdminPanel() {
                 <p className="text-[11px] text-muted-foreground truncate mt-0.5">
                   {s.lastFrom === "user" ? "Client: " : "You: "}{s.lastMessage}
                 </p>
-                <div className="flex items-center gap-1 mt-1">
+                <div className="flex items-center gap-2 mt-1">
                   <span className="text-[9px] text-orange-400">{s.messageCount} messages</span>
+                  {s.typing && (
+                    <span className="text-[9px] text-green-400 animate-pulse">typing...</span>
+                  )}
                 </div>
               </button>
             ))}
@@ -212,33 +311,83 @@ export default function AdminPanel() {
                 </p>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                {messages.map((msg) => (
-                  <div key={msg.id} className={`flex ${msg.from === "support" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[60%] rounded-lg px-3 py-2 text-sm ${
-                      msg.from === "support"
-                        ? "bg-orange-500 text-white"
-                        : "bg-muted border border-border text-foreground"
-                    }`}>
-                      <p className="text-[9px] font-semibold mb-0.5 opacity-70">
-                        {msg.from === "support" ? "You (Support)" : "Client"}
-                      </p>
-                      <p>{msg.text}</p>
-                      <p className={`text-[9px] mt-1 ${msg.from === "support" ? "text-white/60" : "text-muted-foreground"}`}>
-                        {msg.time}
-                      </p>
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                {messages.map((msg, i) => {
+                  const showDate = i === 0 || msg.date !== messages[i - 1]?.date;
+                  return (
+                    <div key={msg.id}>
+                      {showDate && msg.date && (
+                        <div className="flex justify-center my-3">
+                          <span className="text-[10px] text-muted-foreground bg-muted/60 px-3 py-0.5 rounded-full">{msg.date}</span>
+                        </div>
+                      )}
+                      <div className={`flex ${msg.from === "support" ? "justify-end" : "justify-start"}`}>
+                        <div className={`max-w-[60%] rounded-lg px-3 py-2 text-sm ${
+                          msg.from === "support"
+                            ? "bg-orange-500 text-white"
+                            : "bg-muted border border-border text-foreground"
+                        }`}>
+                          <p className="text-[9px] font-semibold mb-0.5 opacity-70">
+                            {msg.from === "support" ? "You (Support)" : "Client"}
+                          </p>
+                          {msg.type === "image" && msg.fileUrl && (
+                            <a href={msg.fileUrl} target="_blank" rel="noopener noreferrer" download={msg.fileName}>
+                              <img src={msg.fileUrl} alt={msg.fileName || "Image"} className="max-w-full max-h-64 rounded mb-1 cursor-pointer hover:opacity-80" />
+                            </a>
+                          )}
+                          {msg.type === "file" && msg.fileUrl && (
+                            <a
+                              href={msg.fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              download={msg.fileName}
+                              className={`flex items-center gap-2 mb-1 ${msg.from === "support" ? "text-white underline" : "text-orange-400 underline"}`}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                              <span className="truncate text-xs">{msg.fileName} {msg.fileSize ? `(${formatFileSize(msg.fileSize)})` : ""}</span>
+                            </a>
+                          )}
+                          {msg.type !== "image" && <p><Linkify text={msg.text} className={msg.from === "support" ? "text-white" : "text-orange-400"} /></p>}
+                          <p className={`text-[9px] mt-1 ${msg.from === "support" ? "text-white/60" : "text-muted-foreground"}`}>
+                            {msg.time}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {userIsTyping && (
+                  <div className="flex justify-start">
+                    <div className="bg-muted border border-border rounded-lg px-3 py-2 text-sm text-muted-foreground">
+                      <span className="text-[9px] font-semibold mb-0.5 block opacity-70">Client</span>
+                      <span className="flex items-center gap-1">
+                        <span className="animate-bounce inline-block" style={{animationDelay: "0ms"}}>●</span>
+                        <span className="animate-bounce inline-block" style={{animationDelay: "150ms"}}>●</span>
+                        <span className="animate-bounce inline-block" style={{animationDelay: "300ms"}}>●</span>
+                      </span>
                     </div>
                   </div>
-                ))}
+                )}
                 <div ref={messagesEndRef} />
               </div>
 
               <div className="p-4 border-t border-border">
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-muted-foreground hover:text-orange-400 transition-colors p-1"
+                    title="Attach file or image"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
                   <Input
                     placeholder="Type your reply..."
                     value={replyText}
-                    onChange={(e) => setReplyText(e.target.value)}
+                    onChange={(e) => {
+                      setReplyText(e.target.value);
+                      handleAdminTyping();
+                    }}
+                    onPaste={handleAdminPaste}
                     onKeyDown={(e) => e.key === "Enter" && handleReply()}
                     className="text-sm"
                   />
